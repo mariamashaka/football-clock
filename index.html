@@ -37,7 +37,7 @@ let cfg={dial:store.get("dial","full"),sys:store.get("sys","12"),level:+store.ge
 const L={
 ru:{title:"⚽ Футбольные часы",learn:"📘 Учиться",test:"🥅 Тесты",home:"🏠 Домой",goals:"Всего голов",dial:"Циферблат",sys:"Время",level:"Уровень",kind:"Задание",start:"⚽ Начать матч",
  dials:{full:"С подсказками",plain:"Цифры 1–12",roman:"Римские",four:"12, 3, 6, 9",ticks:"Без цифр",mix:"Все по очереди"},
- sysN:{"12":"12 часов","24":"24 часа",sw:"Суахили"},
+ sysN:{"12":"Европейское 12","24":"Европейское 24",sw:"Суахилийское"},
  levels:["1. Ровно","2. Половина","3. Четверть","4. По 5 минут","5. Любые минуты"],
  kinds:{read:"Который час? (цифры)",say:"Как это сказать?",set:"Поставь стрелки"},
  q:{read:"Который час?",say:"Как это сказать?",set:"Поставь на часах:"},
@@ -45,7 +45,7 @@ ru:{title:"⚽ Футбольные часы",learn:"📘 Учиться",test:"
  tip:"Чёрная (часы) прошла {h}. Серая (минуты) показывает {m}."},
 sw:{title:"⚽ Saa ya mpira",learn:"📘 Kujifunza",test:"🥅 Majaribio",home:"🏠 Mwanzo",goals:"Magoli yote",dial:"Uso wa saa",sys:"Aina ya saa",level:"Kiwango",kind:"Zoezi",start:"⚽ Anza mechi",
  dials:{full:"Yenye msaada",plain:"Namba 1–12",roman:"Kirumi",four:"12, 3, 6, 9",ticks:"Bila namba",mix:"Zote"},
- sysN:{"12":"Saa 12","24":"Saa 24",sw:"Kiswahili"},
+ sysN:{"12":"Kizungu 12","24":"Kizungu 24",sw:"Kiswahili"},
  levels:["1. Kamili","2. Nusu","3. Robo","4. Dakika 5","5. Dakika zote"],
  kinds:{read:"Ni saa ngapi? (namba)",say:"Unasemaje?",set:"Weka mishale"},
  q:{read:"Ni saa ngapi?",say:"Unasemaje?",set:"Weka saa hii:"},
@@ -53,7 +53,7 @@ sw:{title:"⚽ Saa ya mpira",learn:"📘 Kujifunza",test:"🥅 Majaribio",home:"
  tip:"Mshale mweusi (saa) umepita {h}. Wa kijivu (dakika) unaonyesha {m}."},
 en:{title:"⚽ Football clock",learn:"📘 Learn",test:"🥅 Tests",home:"🏠 Home",goals:"Total goals",dial:"Clock face",sys:"Time type",level:"Level",kind:"Task",start:"⚽ Start the match",
  dials:{full:"With helpers",plain:"Numbers 1–12",roman:"Roman",four:"12, 3, 6, 9",ticks:"No numbers",mix:"All in turn"},
- sysN:{"12":"12-hour","24":"24-hour",sw:"Swahili"},
+ sysN:{"12":"European 12","24":"European 24",sw:"Swahili"},
  levels:["1. O'clock","2. Half","3. Quarter","4. Every 5 min","5. Any minute"],
  kinds:{read:"What time? (numbers)",say:"How do you say it?",set:"Set the hands"},
  q:{read:"What time is it?",say:"How do you say it?",set:"Set the clock to:"},
@@ -204,6 +204,15 @@ function render(){
     b.setAttribute("aria-pressed",l===lang);if(!(quiz&&quiz.done&&screen==="quiz"))top.append(b);
   }
   app.append(top);
+  if(!(quiz&&quiz.done&&screen==="quiz")){
+    const row=h("div",{className:"row"});
+    row.setAttribute("role","group");row.setAttribute("aria-label",T.sys);
+    for(const v of ["12","24","sw"]){
+      const b=btn(T.sysN[v],()=>{cfg.sys=v;store.set("sys",v);if(screen==="quiz"&&quiz.opts){quiz.opts=options(quiz.t);quiz.picked=null}render()});
+      b.setAttribute("aria-pressed",v===cfg.sys);row.append(b);
+    }
+    app.append(row);
+  }
   if(screen==="home"){
     app.append(h("h1",{},T.title),clock("full",10*60+10,()=>{}).svg,h("p",{},T.drag),
       btn(T.learn,()=>{lesson=0;go("learn")},"big"),btn(T.test,()=>go("setup"),"big"),h("p",{},`⚽ ${T.goals}: ${goals}`));
@@ -213,8 +222,8 @@ function render(){
     let face=s.dial;const box=h("div");
     const upd=t=>{
       const hh=Math.floor(t/60);
-      read.textContent=`${digits(t,"12")}  ${period(hh,lang)}`;
-      say.replaceChildren(h("p",{},"🗣 "+words(t,lang)),h("p",{},`24: ${digits(t,"24")}  •  Kiswahili: ${digits(t,"sw")}`));
+      read.textContent=`${digits(t,cfg.sys)}  ${period(hh,lang)}`;
+      say.replaceChildren(h("p",{},"🗣 "+words(t,sayLang())),h("p",{},`24: ${digits(t,"24")}  •  Kiswahili: ${digits(t,"sw")}`));
     };
     let c=clock(face,s.t,upd);box.append(c.svg);upd(s.t);
     const faces=h("div",{className:"row"});
@@ -225,7 +234,7 @@ function render(){
   }else if(screen==="setup"){
     app.append(h("h2",{},T.test),
       h("div",{className:"row"},pick("kind",T.kind,Object.entries(T.kinds)),pick("level",T.level,T.levels.map((n,i)=>[i+1,n]))),
-      h("div",{className:"row"},pick("dial",T.dial,Object.entries(T.dials)),pick("sys",T.sys,Object.entries(T.sysN))),
+      h("div",{className:"row"},pick("dial",T.dial,Object.entries(T.dials))),
       btn(T.start,()=>{quiz={n:0,score:0,t:null};newQuestion();go("quiz")},"big"));
   }else if(screen==="quiz"){
     const t=quiz.t,hh=Math.floor(t/60);
