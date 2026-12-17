@@ -5,23 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn the Clock</title>
 <style>
+@font-face{font-family:"Tiny5";font-display:swap;src:url(fonts/tiny5-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Tiny5";font-display:swap;src:url(fonts/tiny5-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:ui-rounded,"Nunito","Trebuchet MS",sans-serif;background:#fbf6ea;color:#1f3d36;line-height:1.35}
+body{font-family:"Tiny5",monospace;font-synthesis:none;font-size:20px;background:#fbf6ea;color:#1f3d36;line-height:1.35}
 main{max-width:520px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:20px}
 header{text-align:center}
-h1{font-size:30px}
-h2{font-size:19px;margin-bottom:8px}
+h1{font-size:36px}
+h2{font-size:23px;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-weight:800;color:inherit;background:#fff;border:3px solid #e6dcc3;border-radius:18px;padding:12px;cursor:pointer;min-height:52px}
-button[aria-pressed=true]{background:#ffe9a8;border-color:#1f3d36}
+button{font:inherit;font-weight:700;color:inherit;background:#fff;border:0;padding:12px;margin:4px;cursor:pointer;min-height:52px;box-shadow:-4px 0 0 #d8ccae,4px 0 0 #d8ccae,0 -4px 0 #d8ccae,0 4px 0 #d8ccae}
+button[aria-pressed=true]{background:#ffe9a8;box-shadow:-4px 0 0 #1f3d36,4px 0 0 #1f3d36,0 -4px 0 #1f3d36,0 4px 0 #1f3d36}
 .card{display:flex;flex-direction:column;align-items:center;gap:2px}
-.card b{font-size:34px;line-height:1.2}
-.card small{font-weight:600;font-size:13px}
-.sub{font-weight:800;font-size:15px;margin:12px 0 6px}
-#start{background:#2f6f5e;border-color:#2f6f5e;color:#fff;font-size:24px;padding:16px}
+.card small{font-size:16px}
+.sub{font-size:19px;margin:12px 0 6px}
+#start{background:#2f6f5e;box-shadow:-4px 0 0 #1f3d36,4px 0 0 #1f3d36,0 -4px 0 #1f3d36,0 4px 0 #1f3d36;color:#fff;font-size:24px;padding:16px}
 #start:disabled{opacity:.4;cursor:default}
-#note{background:#fff;border-radius:18px;padding:14px;border:3px solid #e6dcc3}
+#note{background:#fff;padding:14px;margin:4px;box-shadow:-4px 0 0 #d8ccae,4px 0 0 #d8ccae,0 -4px 0 #d8ccae,0 4px 0 #d8ccae}
+.px{shape-rendering:crispEdges;margin-bottom:4px}
+#match{text-align:center;font-weight:700;margin-top:12px}
 a{color:#2f6f5e;font-weight:800}
 </style>
 </head>
@@ -30,7 +33,7 @@ a{color:#2f6f5e;font-weight:800}
 <header><svg width="96" height="96" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#fff" stroke="#1f3d36" stroke-width="5"/><g stroke="#1f3d36" stroke-width="4" stroke-linecap="round"><path d="M0-38v5M38 0h-5M0 38v-5M-38 0h5"/><path d="M0 0L-17-11" stroke-width="6"/><path d="M0 0L18-24" stroke="#e07a5f"/></g><circle r="4" fill="#1f3d36"/></svg>
 <h1 data-t="title"></h1></header>
 
-<section><h2 data-t="where"></h2><div class="grid" id="presets"></div></section>
+<section><h2 data-t="where"></h2><div class="grid" id="countries"></div></section>
 
 <section id="details" hidden>
   <div class="sub" data-t="langs"></div><div class="row" id="langs"></div>
@@ -38,7 +41,7 @@ a{color:#2f6f5e;font-weight:800}
   <div class="sub" data-t="systems"></div><div class="row" id="systems"></div>
 </section>
 
-<section><h2 data-t="skin"></h2><div class="grid" id="skins"></div></section>
+<section><h2 data-t="skin"></h2><div class="grid" id="skins"></div><p id="match" hidden></p></section>
 
 <button id="start" type="button" data-t="start"></button>
 <div id="note" hidden></div>
@@ -47,27 +50,49 @@ a{color:#2f6f5e;font-weight:800}
 "use strict";
 const T={
  en:{title:"Learn the Clock",where:"Where do you live?",langs:"Languages",main:"Main language",systems:"Time systems",skin:"Choose your game",start:"Start ▶",
-  presets:{ru:"Russia",en:"England / USA",tz:"Tanzania",mix:"Mixed"},sys:{"12":"12-hour","24":"24-hour",sw:"Swahili time"},
+  countries:{ru:"Russia",tz:"Tanzania",gb:"England",es:"Spain",us:"USA",xx:"Other"},first:"First match",sys:{"12":"12-hour","24":"24-hour",sw:"Swahili time"},
   skins:{classic:["Classic","Just the clock"],football:["Football","Play matches, score goals"],garden:["Flower garden","Water and grow flowers"],fishing:["Fishing","Catch fish"]},
   saved:"Saved! The lessons are coming next.",demo:"Play the first football version"},
  ru:{title:"Учим часы",where:"Где ты живёшь?",langs:"Языки",main:"Главный язык",systems:"Какое время учим",skin:"Выбери игру",start:"Начать ▶",
-  presets:{ru:"Россия",en:"Англия / США",tz:"Танзания",mix:"Смешанный"},sys:{"12":"12-часовое","24":"24-часовое",sw:"Суахилийское"},
+  countries:{ru:"Россия",tz:"Танзания",gb:"Англия",es:"Испания",us:"США",xx:"Другая"},first:"Первый матч",sys:{"12":"12-часовое","24":"24-часовое",sw:"Суахилийское"},
   skins:{classic:["Классика","Только часы"],football:["Футбол","Матчи и голы"],garden:["Цветник","Поливай и расти цветы"],fishing:["Рыбалка","Лови рыбу"]},
   saved:"Сохранено! Уроки будут следующими.",demo:"Играть в первую футбольную версию"},
  sw:{title:"Jifunze Saa",where:"Unaishi wapi?",langs:"Lugha",main:"Lugha kuu",systems:"Aina ya saa",skin:"Chagua mchezo",start:"Anza ▶",
-  presets:{ru:"Urusi",en:"Uingereza / Marekani",tz:"Tanzania",mix:"Mchanganyiko"},sys:{"12":"Saa 12","24":"Saa 24",sw:"Saa za Kiswahili"},
+  countries:{ru:"Urusi",tz:"Tanzania",gb:"Uingereza",es:"Hispania",us:"Marekani",xx:"Nyingine"},first:"Mechi ya kwanza",sys:{"12":"Saa 12","24":"Saa 24",sw:"Saa za Kiswahili"},
   skins:{classic:["Kawaida","Saa tu"],football:["Mpira","Mechi na magoli"],garden:["Bustani","Mwagilia maua yakue"],fishing:["Uvuvi","Vua samaki"]},
   saved:"Imehifadhiwa! Masomo yanafuata.",demo:"Cheza toleo la kwanza la mpira"}};
-const PRESETS={
- ru:{flag:"🇷🇺",langs:["ru","en"],main:"ru",sys:["12","24"]},
- en:{flag:"🇬🇧",langs:["en"],main:"en",sys:["12","24"]},
- tz:{flag:"🇹🇿",langs:["sw","en"],main:"sw",sys:["12","24","sw"]},
- mix:{flag:"🌍",langs:["ru","en","sw"],main:"ru",sys:["12","24","sw"]}};
+const COUNTRIES={
+ ru:{langs:["ru","en"],main:"ru",sys:["12","24"],match:{ru:["Спартак","ЦСКА"],en:["Spartak","CSKA"],sw:["Spartak","CSKA"]}},
+ tz:{langs:["sw","en"],main:"sw",sys:["12","24","sw"],match:{ru:["Янга","Симба"],en:["Yanga","Simba"],sw:["Yanga","Simba"]}},
+ gb:{langs:["en"],main:"en",sys:["12","24"],match:{ru:["Манчестер Юнайтед","Манчестер Сити"],en:["Manchester United","Manchester City"],sw:["Manchester United","Manchester City"]}},
+ es:{langs:["en"],main:"en",sys:["12","24"],match:{ru:["Реал Мадрид","Барселона"],en:["Real Madrid","Barcelona"],sw:["Real Madrid","Barcelona"]}},
+ us:{langs:["en"],main:"en",sys:["12","24"],match:{ru:["Эл-Эй Гэлакси","Эл-Эй Эф-Си"],en:["LA Galaxy","LAFC"],sw:["LA Galaxy","LAFC"]}},
+ xx:{langs:["en"],main:"en",sys:["12","24"],match:{ru:["Реал Мадрид","Барселона"],en:["Real Madrid","Barcelona"],sw:["Real Madrid","Barcelona"]}}};
+/* пиксельные картинки: буква = цвет, точка = пусто */
+const C={k:"#1f3d36",w:"#ffffff",r:"#d63b3b",b:"#2459a8",g:"#2f9e56",y:"#f4c430",p:"#e8709a",o:"#e88a3a",c:"#7cc4e8"};
+function pix(rows,scale){
+  const NS="http://www.w3.org/2000/svg",v=document.createElementNS(NS,"svg");
+  v.setAttribute("viewBox",`0 0 ${rows[0].length} ${rows.length}`);v.setAttribute("width",rows[0].length*scale);v.setAttribute("class","px");v.setAttribute("aria-hidden","true");
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==="."||!C[ch])return;const r=document.createElementNS(NS,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",1);r.setAttribute("height",1);r.setAttribute("fill",C[ch]);v.append(r)}));
+  return v;
+}
+const grid=f=>Array.from({length:8},(_,y)=>Array.from({length:12},(_,x)=>f(x,y)).join(""));
+const FLAGS={
+ ru:grid((x,y)=>y<3?"w":y<5?"b":"r"),
+ tz:grid((x,y)=>{const d=y-(7-x*7/11);return Math.abs(d)<1.2?"k":Math.abs(d)<2.2?"y":d<0?"g":"b"}),
+ gb:grid((x,y)=>x===5||x===6||y===3||y===4?"r":"w"),
+ es:grid((x,y)=>y<2||y>5?"r":"y"),
+ us:grid((x,y)=>x<5&&y<4?((x+y)%2?"w":"b"):y%2?"w":"r"),
+ xx:["....kkkk....","..kkccggkk..",".kccgggccck.",".kcgggccggk.",".kccgccgggk.",".kcccccggck.","..kkccccck..","....kkkk...."]};
 const LANGS={ru:"Русский",en:"English",sw:"Kiswahili"};
-const SKINS={classic:"🕒",football:"⚽",garden:"🌷",fishing:"🎣"};
+const SKINS={
+ classic:["...kkkk...",".kkwwwwkk.",".kwwkwwwk.","kwwwkwwwwk","kwwwkwwwwk","kwwwkkkwwk","kwwwwwwwwk",".kwwwwwwk.",".kkwwwwkk.","...kkkk..."],
+ football:["...kkkk...",".kkwwwwkk.",".kwwkkwwk.","kwwkkkkwwk","kkwwkkwwkk","kkwwwwwwkk","kwwkwwkwwk",".kwkkkkwk.",".kkwkkwkk.","...kkkk..."],
+ garden:["..p....p..","..pp..pp..","..pppppp..","..ppyypp..","...pppp...","....gg....",".gg.gg....","..gggg.gg.","....ggggg.","....gg...."],
+ fishing:["..........","....ooo...","..oooooo.o",".oooooooo.","okoooooooo",".oooooooo.","..oooooo.o","....ooo...","..c....c..","cc.cccc.cc"]};
 const $=id=>document.getElementById(id);
-let s={preset:null,langs:[],main:"en",sys:[],skin:null};
-try{const d=JSON.parse(localStorage.getItem("clock_settings"));if(d&&PRESETS[d.preset])s=d}catch(e){}
+let s={country:null,langs:[],main:"en",sys:[],skin:null};
+try{const d=JSON.parse(localStorage.getItem("clock_settings"));if(d&&COUNTRIES[d.country])s=d}catch(e){}
 
 function btn(content,pressed,fn,cls=""){
   const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-pressed",pressed);b.append(...content);
@@ -79,17 +104,19 @@ const toggle=(list,v,order)=>{const has=list.includes(v);if(has&&list.length===1
 function render(){
   const t=T[s.main];document.documentElement.lang=s.main;document.title=t.title;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
-  $("presets").replaceChildren(...Object.entries(PRESETS).map(([k,p])=>btn(
-    [el("b",p.flag),el("span",t.presets[k]),el("small",p.langs.map(l=>l.toUpperCase()).join(" · "))],s.preset===k,
-    ()=>{s={...s,preset:k,langs:[...p.langs],main:p.main,sys:[...p.sys]}},"card")));
-  $("details").hidden=!s.preset;
+  $("countries").replaceChildren(...Object.entries(COUNTRIES).map(([k,c])=>btn(
+    [pix(FLAGS[k],4),el("span",t.countries[k])],s.country===k,
+    ()=>{s={...s,country:k,langs:[...c.langs],main:c.main,sys:[...c.sys]}},"card")));
+  $("details").hidden=!s.country;
   $("langs").replaceChildren(...Object.entries(LANGS).map(([k,n])=>btn([n],s.langs.includes(k),
     ()=>{s.langs=toggle(s.langs,k,["ru","en","sw"]);if(!s.langs.includes(s.main))s.main=s.langs[0]})));
   $("mainLang").replaceChildren(...s.langs.map(k=>btn([LANGS[k]],s.main===k,()=>s.main=k)));
   $("systems").replaceChildren(...["12","24","sw"].map(k=>btn([t.sys[k]],s.sys.includes(k),()=>s.sys=toggle(s.sys,k,["12","24","sw"]))));
   $("skins").replaceChildren(...Object.entries(SKINS).map(([k,icon])=>btn(
-    [el("b",icon),el("span",t.skins[k][0]),el("small",t.skins[k][1])],s.skin===k,()=>s.skin=k,"card")));
-  $("start").disabled=!(s.preset&&s.skin);
+    [pix(icon,5),el("span",t.skins[k][0]),el("small",t.skins[k][1])],s.skin===k,()=>s.skin=k,"card")));
+  $("start").disabled=!(s.country&&s.skin);
+  const m=$("match");m.hidden=!(s.country&&s.skin==="football");
+  if(!m.hidden)m.textContent=`${t.first}: ${COUNTRIES[s.country].match[s.main].join(" — ")}`;
 }
 $("start").onclick=()=>{
   try{localStorage.setItem("clock_settings",JSON.stringify(s));localStorage.setItem("clock_lang",s.main);localStorage.setItem("clock_sys",s.sys[0])}catch(e){}
