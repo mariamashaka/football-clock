@@ -54,8 +54,8 @@ function makeClock(o={}){
   if(o.hl)api.hl(o.hl);
   if(o.spin){
     const sp=o.spin,dt=40,hand_=sp.hand||"minute",dir=sp.dir||1,per=sp.period||6000;
-    timers.push(setInterval(()=>{const d=dir*360*dt/per;
-      if(hand_==="minute")api.set(sp.coupled?ha+d/12:null,ma+d);else if(hand_==="hour")api.set(ha+d);else api.set(null,null,sa+d)},dt));
+    const iv=setInterval(()=>{if(!svg.isConnected){clearInterval(iv);return}const d=dir*360*dt/per;
+      if(hand_==="minute")api.set(sp.coupled?ha+d/12:null,ma+d);else if(hand_==="hour")api.set(ha+d);else api.set(null,null,sa+d)},dt);
   }
   return api;
 }
