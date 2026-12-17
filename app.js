@@ -87,7 +87,7 @@ function render(){
       el("div",{className:"list"},...ORDER.map(k=>btn([LANGS[k]],s.main===k,()=>{s.main=k;if(!s.langs.includes(k))s.langs=ORDER.filter(x=>x===k||s.langs.includes(x))}))));
     if(s.main)out.push(el("h2",{textContent:t.more}),
       el("div",{className:"row"},...ORDER.filter(k=>k!==s.main).map(k=>btn([LANGS[k]],s.langs.includes(k),()=>s.langs=toggle(s.langs,k,ORDER)))));
-    const boy=sprite("assets/boy.png",4,98,180,"boy");out[0].append(boy.el);
+    const boy=sprite("assets/boy.png",4,74,136,"boy");out[0].append(boy.el);
     play(boy,[[0,1400],[1,1800],[2,1800],[3,1800]]);
     out.push(nav(!!s.main,t.next,()=>go(1)));
   }else if(step===1){
@@ -99,8 +99,9 @@ function render(){
     out.push(hero(t.systems),
       el("div",{className:"list"},...SYS.map(k=>btn([t.sys[k]],s.sys.includes(k),()=>s.sys=toggle(s.sys,k,SYS)))),
       nav(s.sys.length>0,t.next,()=>go(3)));
-    const girl=sprite("assets/girl.png",4,111,190,"girl"),pals=el("div",{className:"pals"},cartoonClock("wave"),girl.el);
-    play(girl,[[0,900],[1,450],[2,450],[1,450],[2,450],[1,450],[2,450],[3,600]]);
+    const girl=sprite("assets/girl.png",4,111,190,"girl"),pals=el("div",{className:"pals"},girl.el,cartoonClock("wave"));
+    play(girl,[[1,600],[2,600],[1,600],[2,600],[1,600],[2,600],[3,800]]);
+    girl.set(1);
     out.push(pals);
   }else{
     out.push(hero(t.skin),

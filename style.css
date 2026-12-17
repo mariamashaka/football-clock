@@ -58,14 +58,14 @@ a{color:var(--teal);font-weight:700}
 /* ---- картинки и движение ---- */
 .sprite{background-repeat:no-repeat;flex:none}
 .hero{position:relative}
-.first .hero{padding-bottom:150px;overflow:visible}
-.boy{position:absolute;left:12px;bottom:-14px}
-.pals{display:flex;align-items:flex-end;justify-content:center;gap:26px;margin-top:10px}
+.first .hero{padding-bottom:170px;overflow:visible}
+.boy{position:absolute;left:14px;bottom:12px}
+.pals{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:10px}
 .cclock{width:120px;height:120px;flex:none;margin-bottom:6px}
 .cclock g{transform-box:view-box;transform-origin:50% 50%}
 .cclock.spin .mh{animation:spin 6s linear infinite}
 .cclock.spin .hh{animation:spin 72s linear infinite}
-.cclock.wave .mh{animation:wave 1.8s ease-in-out infinite}
+.cclock.wave .mh{animation:wave 1.2s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes wave{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
 .skin{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left}
