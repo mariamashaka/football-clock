@@ -1,0 +1,56 @@
+/* Оформление сайта. Цвета и шрифт меняются здесь. */
+@font-face{font-family:"Onest";font-weight:500;font-display:swap;src:url(fonts/onest-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Onest";font-weight:700;font-display:swap;src:url(fonts/onest-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Onest";font-weight:500;font-display:swap;src:url(fonts/onest-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:"Onest";font-weight:700;font-display:swap;src:url(fonts/onest-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+
+:root{
+  --cream:#fbf5e9; --card:#ffffff; --teal:#14504d; --ink:#10302f;
+  --yellow:#ffd25a; --coral:#f7866b; --line:#e6dcc6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Onest",system-ui,sans-serif;font-weight:500;font-size:19px;line-height:1.4;background:var(--cream);color:var(--ink)}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{text-wrap:balance;font-size:30px;line-height:1.2;font-weight:700}
+h2{font-size:21px;font-weight:700;margin-top:4px}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+
+/* точки шагов */
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.dots i{width:10px;height:10px;border-radius:9px;background:var(--line);transition:width .2s}
+.dots i.on{width:30px;background:var(--teal)}
+
+#screen{display:flex;flex-direction:column;gap:16px}
+#screen.enter{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(18px)}}
+@media (prefers-reduced-motion:reduce){#screen.enter{animation:none}}
+
+/* большая тёмная карточка с заголовком; сюда потом встанут персонажи */
+.hero{background:var(--teal);color:#fff;border-radius:28px;padding:26px 20px;text-align:center}
+.hero svg{display:block;margin:0 auto 14px}
+.hero p{margin-top:8px;color:#d9ece9}
+.first .hero h1{font-size:38px}
+
+/* кнопки выбора */
+.list{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row .choice{flex:1;min-width:140px}
+.choice{position:relative;min-height:60px;padding:14px 16px;background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line)}
+.choice[aria-pressed=true]{background:var(--yellow);border-color:var(--teal);box-shadow:0 3px 0 var(--teal)}
+.choice[aria-pressed=true]::after{content:"✓";position:absolute;top:-10px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:17px;line-height:28px}
+.grid .choice{min-height:96px;font-size:21px}
+.card{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.card span{font-size:22px}
+.card small{font-size:17px;font-weight:500}
+
+/* главная кнопка и «назад» */
+.go{min-height:62px;margin-top:8px;border:0;border-radius:999px;background:var(--coral);box-shadow:0 4px 0 #c9604a;font-size:22px}
+.go:active,.choice:active{transform:translateY(2px)}
+.go:disabled{background:var(--line);box-shadow:none;color:#6f7d7b;cursor:default;transform:none}
+.back{align-self:center;min-height:48px;padding:8px 20px;background:none;border:0;color:var(--teal)}
+
+.center{text-align:center}
+.note{background:var(--card);border-radius:20px;padding:18px;text-align:center}
+a{color:var(--teal);font-weight:700}
