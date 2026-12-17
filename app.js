@@ -99,7 +99,7 @@ function render(){
     out.push(hero(t.systems),
       el("div",{className:"list"},...SYS.map(k=>btn([t.sys[k]],s.sys.includes(k),()=>s.sys=toggle(s.sys,k,SYS)))),
       nav(s.sys.length>0,t.next,()=>go(3)));
-    const girl=sprite("assets/girl.png",4,111,190,"girl"),pals=el("div",{className:"pals"},girl.el,cartoonClock("wave"));
+    const girl=sprite("assets/girl.png",4,111,190,"girl"),pals=el("div",{className:"pals"},girl.el);
     play(girl,[[1,600],[2,600],[1,600],[2,600],[1,600],[2,600],[3,800]]);
     girl.set(1);
     out.push(pals);
