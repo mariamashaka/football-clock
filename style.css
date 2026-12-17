@@ -54,3 +54,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .center{text-align:center}
 .note{background:var(--card);border-radius:20px;padding:18px;text-align:center}
 a{color:var(--teal);font-weight:700}
+
+/* ---- картинки и движение ---- */
+.sprite{background-repeat:no-repeat;flex:none}
+.hero{position:relative}
+.first .hero{padding-bottom:150px;overflow:visible}
+.boy{position:absolute;left:12px;bottom:-14px}
+.pals{display:flex;align-items:flex-end;justify-content:center;gap:26px;margin-top:10px}
+.cclock{width:120px;height:120px;flex:none;margin-bottom:6px}
+.cclock g{transform-box:view-box;transform-origin:50% 50%}
+.cclock.spin .mh{animation:spin 6s linear infinite}
+.cclock.spin .hh{animation:spin 72s linear infinite}
+.cclock.wave .mh{animation:wave 1.8s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wave{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+.skin{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left}
+.skin .txt{display:flex;flex-direction:column;gap:2px}
+.skin .ic,.skin .cclock{width:58px;height:58px;object-fit:contain;flex:none;margin:0}
+.skin .ic{width:auto}
+.sway{transform-origin:50% 100%;animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.bounce{animation:bounce .9s cubic-bezier(.3,0,.7,1) infinite alternate}
+@keyframes bounce{from{transform:translateY(5px)}to{transform:translateY(-9px) rotate(40deg)}}
+.globe{display:block;width:210px;height:210px;margin:14px auto 0}
+@media (prefers-reduced-motion:reduce){.cclock g,.sway,.bounce{animation:none!important}}

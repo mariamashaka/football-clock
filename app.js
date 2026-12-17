@@ -38,6 +38,34 @@ const toggle=(list,v,order)=>order.filter(x=>x===v?!list.includes(v):list.includ
 function nav(ok,label,fn){
   const n=btn([label],null,fn,"go");n.disabled=!ok;return n;
 }
+/* ---- движущиеся картинки ---- */
+const NS="http://www.w3.org/2000/svg", still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let timers=[],stopGlobe=null;
+function stopAnims(){timers.forEach(clearTimeout);timers=[];if(stopGlobe){stopGlobe();stopGlobe=null}}
+function sprite(src,frames,cw,ch,cls){
+  const e=el("div",{className:"sprite "+cls});
+  e.style.cssText=`width:${cw}px;height:${ch}px;background-image:url(${src});background-size:${cw*frames}px ${ch}px`;
+  e.setAttribute("aria-hidden","true");
+  const set=i=>e.style.backgroundPosition=`${-i*cw}px 0`;set(0);return {el:e,set};
+}
+/* сценарий: список [кадр, миллисекунды], по кругу */
+function play(sp,seq){
+  if(still)return;let i=0;
+  const next=()=>{const [f,ms]=seq[i%seq.length];sp.set(f);i++;timers.push(setTimeout(next,ms))};next();
+}
+function cartoonClock(cls){
+  const v=document.createElementNS(NS,"svg");v.setAttribute("viewBox","0 0 100 100");v.setAttribute("class","cclock "+cls);v.setAttribute("aria-hidden","true");
+  v.innerHTML=`<circle cx="50" cy="50" r="44" fill="#fff" stroke="#10302f" stroke-width="6"/>
+  <g stroke="#10302f" stroke-width="4" stroke-linecap="round"><path d="M50 13v7M87 50h-7M50 87v-7M13 50h7"/></g>
+  <g class="hh"><path d="M50 50L50 29" stroke="#10302f" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="mh"><path d="M50 50L50 18" stroke="#f7866b" stroke-width="5" stroke-linecap="round"/></g>
+  <circle cx="50" cy="50" r="5" fill="#10302f"/>`;
+  return v;
+}
+function icon(k){
+  if(k==="classic")return cartoonClock("spin");
+  const i=el("img",{src:k==="garden"?"assets/flower.png":"assets/ball.png",alt:"",className:"ic "+(k==="garden"?"sway":"bounce")});return i;
+}
 function hero(title,sub,clock){
   const h=el("div",{className:"hero"});
   if(clock)h.innerHTML=CLOCK;
@@ -50,6 +78,7 @@ function render(){
   const l=step===0?"en":s.main, t=T[l];
   document.documentElement.lang=l;document.title=t.title;
   $("dots").replaceChildren(...[0,1,2,3].map(i=>el("i",{className:i===step?"on":""})));
+  stopAnims();
   $("screen").classList.toggle("first",step===0);
   const out=[];
   if(step===0){
@@ -58,6 +87,8 @@ function render(){
       el("div",{className:"list"},...ORDER.map(k=>btn([LANGS[k]],s.main===k,()=>{s.main=k;if(!s.langs.includes(k))s.langs=ORDER.filter(x=>x===k||s.langs.includes(x))}))));
     if(s.main)out.push(el("h2",{textContent:t.more}),
       el("div",{className:"row"},...ORDER.filter(k=>k!==s.main).map(k=>btn([LANGS[k]],s.langs.includes(k),()=>s.langs=toggle(s.langs,k,ORDER)))));
+    const boy=sprite("assets/boy.png",4,98,180,"boy");out[0].append(boy.el);
+    play(boy,[[0,1400],[1,1800],[2,1800],[3,1800]]);
     out.push(nav(!!s.main,t.next,()=>go(1)));
   }else if(step===1){
     out.push(hero(t.where),
@@ -68,10 +99,13 @@ function render(){
     out.push(hero(t.systems),
       el("div",{className:"list"},...SYS.map(k=>btn([t.sys[k]],s.sys.includes(k),()=>s.sys=toggle(s.sys,k,SYS)))),
       nav(s.sys.length>0,t.next,()=>go(3)));
+    const girl=sprite("assets/girl.png",4,111,190,"girl"),pals=el("div",{className:"pals"},cartoonClock("wave"),girl.el);
+    play(girl,[[0,900],[1,450],[2,450],[1,450],[2,450],[1,450],[2,450],[3,600]]);
+    out.push(pals);
   }else{
     out.push(hero(t.skin),
       el("div",{className:"list"},...["football","garden","classic"].map(k=>btn(
-        [el("span",{textContent:t.skins[k][0]}),el("small",{textContent:t.skins[k][1]})],s.skin===k,()=>{s.skin=k;saved=false},"choice card"))));
+        [icon(k),el("div",{className:"txt"},el("span",{textContent:t.skins[k][0]}),el("small",{textContent:t.skins[k][1]}))],s.skin===k,()=>{s.skin=k;saved=false},"choice card skin"))));
     if(s.skin==="football")out.push(el("p",{className:"center",textContent:`${t.first}: ${PLACES[s.place][s.main].join(" — ")}`}));
     out.push(nav(!!s.skin,t.start,()=>{
       saved=true;
@@ -80,6 +114,7 @@ function render(){
     if(saved)out.push(el("div",{className:"note"},el("p",{textContent:t.saved}),el("a",{href:"demo-football.html",textContent:t.demo})));
   }
   if(step)out.push(btn([t.back],null,()=>go(step-1),"back"));
+  if(step===1&&window.startGlobe){const c=el("canvas",{width:440,height:440,className:"globe"});c.setAttribute("aria-hidden","true");out.push(c);timers.push(setTimeout(()=>{stopGlobe=window.startGlobe(c)},0))}
   $("screen").replaceChildren(...out);
 }
 render();
