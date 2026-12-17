@@ -1,0 +1,90 @@
+/* Уроки: тропинка, объяснение, задания, результат. */
+.bar{display:flex;align-items:center;gap:10px}
+.xbtn{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:var(--card);font-size:18px;line-height:1}
+.pd{flex:1;display:flex;gap:5px;justify-content:center}
+.pd i{flex:1;max-width:30px;height:9px;border-radius:9px;background:var(--line)}
+.pd i.on{background:var(--teal)}.pd i.now{background:var(--coral)}
+.stars{display:flex;gap:2px;justify-content:center;min-height:26px;font-size:20px}
+.stars i{font-style:normal;color:#b9ae94}
+.stars.big{flex-wrap:wrap;font-size:26px}
+.center{text-align:center}
+
+.stage{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.say-row{display:flex;gap:12px;align-items:center;width:100%}
+.say{flex:none;width:54px;height:54px;border-radius:50%;border:0;background:var(--yellow);font-size:24px;box-shadow:0 3px 0 #d9ac2e}
+.big{font-size:23px;line-height:1.35;font-weight:700;text-wrap:pretty}
+.pics{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;width:100%}
+.pic{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0}
+.pic img{display:block;max-width:100%;max-height:190px;width:auto;height:auto}
+.pics .pic img{max-height:130px;max-width:150px}
+.pic.sm img,.pics .pic.sm img{max-height:96px;max-width:130px}
+.pic figcaption{font-size:16px;font-weight:700}
+.skybox{width:100%;max-width:280px}
+.skybox svg{display:block;width:100%;height:auto}
+.skybox.big{max-width:100%}
+.pics .skybox{width:132px}
+.pic.sm .skybox{width:120px}
+.emo{font-size:64px;line-height:1.1}.emo.huge{font-size:110px}
+.bigtxt{font-size:96px;font-weight:700;line-height:1;color:var(--teal)}
+.bars{display:flex;flex-direction:column;gap:10px;width:240px}
+.bars i{display:block;height:22px;border-radius:12px;background:var(--coral);border:3px solid var(--ink)}
+.pics .cclock{width:110px;height:110px}.stage .cclock{width:130px;height:130px}
+
+.opts{display:flex;flex-direction:column;gap:12px}
+.opts.withpic{display:grid;grid-template-columns:1fr 1fr}
+.opt{position:relative;min-height:64px;padding:12px 14px;background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.opt:disabled{cursor:default}
+.opt.good{background:#d6f3d0;border-color:#3a9a4a;box-shadow:0 3px 0 #3a9a4a}
+.opt.bad{background:#fde0d8;border-color:#d4553a;box-shadow:0 3px 0 #d4553a}
+.opt:not(:disabled):active{transform:translateY(2px)}
+.fb{padding:14px 16px;border-radius:18px;font-size:21px;font-weight:700;text-align:center}
+.fb.good{background:#d6f3d0}.fb.bad{background:#fde0d8}
+.fb.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:.2}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.slots{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.slot{flex:1;min-height:112px;border:3px dashed var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#b9ae94;padding:4px}
+.slot.filled{border-style:solid;border-color:var(--teal);background:var(--card);color:var(--ink)}
+.slot img{max-height:88px;max-width:100%}.slot .skybox{width:100%}
+.cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cards{gap:10px}
+.cards .opt{min-width:0}
+.cards .opt[hidden]{display:none}
+
+.hero.res .bigscore{font-size:44px;font-weight:700;margin-top:6px}
+.hero.res .rew{display:flex;justify-content:center;margin-top:10px}
+.hero.res .ic{width:auto;height:80px}.hero.res .cclock{width:80px;height:80px}
+
+/* тропинка */
+.theme{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card);border:3px solid var(--line);margin-top:6px}
+.theme.lock{opacity:.55}
+.theme .tn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.theme.lock .tn{background:#9aa8a6}
+.theme .tt{flex:1;font-weight:700;font-size:20px}
+.theme small{font-size:16px}
+.lesson{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;text-align:left;background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--line)}
+.lesson .lc{flex:none;width:44px;height:44px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
+.lesson.cur{border-color:var(--teal);background:var(--yellow);box-shadow:0 3px 0 var(--teal)}
+.lesson.cur .lc{background:var(--teal);color:#fff}
+.lesson.done .lc{background:#3a9a4a;color:#fff}
+.lesson:disabled{opacity:.5;cursor:default}
+.lesson .lt{display:flex;flex-direction:column}
+.lesson small{font-weight:500;font-size:16px}
+
+/* покрути сам */
+.free{display:flex;flex-direction:column;gap:14px;align-items:center}
+.partlabel{font-size:30px;font-weight:700;color:var(--teal)}
+.slider{width:100%;height:44px;accent-color:var(--coral)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.timestage{min-height:230px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ringbox{position:relative;width:170px;height:170px}.ringbox svg{width:100%}
+.ringbox .rn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px}
+.dots60{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:340px}
+.dots60 i{aspect-ratio:1;border-radius:50%;background:var(--line);transition:background .2s}.dots60 i.on{background:var(--coral)}
+.strip,.palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.strip{min-height:120px;border:3px dashed var(--line);border-radius:20px;padding:8px}
+.opt.sm{min-height:0;padding:6px;flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.pop,.shake,.fb.pop{animation:none}}

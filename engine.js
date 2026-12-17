@@ -1,0 +1,194 @@
+"use strict";
+/* Движок уроков: тропинка тем, объяснение, 10 заданий, результат, «покрути сам».
+   Сами темы лежат в theme1.js, theme2.js ... и регистрируются в window.THEME_DATA. */
+window.THEME_DATA=window.THEME_DATA||{};
+const Lessons=(()=>{
+const PASS=8;
+const THEMES=[
+ {n:1,ru:"Что такое время",en:"What is time"},
+ {n:2,ru:"Часы и стрелки",en:"The clock and its hands"},
+ {n:3,ru:"Ровно час",en:"On the hour"},
+ {n:4,ru:"Минуты",en:"Minutes"},
+ {n:5,ru:"Половина и четверти",en:"Half and quarters"},
+ {n:6,ru:"24 часа",en:"24 hours",need:"24"},
+ {n:7,ru:"Суахилийское время",en:"Swahili time",need:"sw"},
+ {n:8,ru:"Разные циферблаты",en:"Different clock faces"},
+ {n:9,ru:"Мастер",en:"Master"}];
+const U={
+ lessons:{ru:"Уроки",en:"Lessons"},soon:{ru:"скоро",en:"coming soon"},
+ settings:{ru:"⚙ Настройки",en:"⚙ Settings"},
+ next:{ru:"Дальше ▶",en:"Next ▶"},back:{ru:"◀ Назад",en:"◀ Back"},
+ toEx:{ru:"К заданиям ▶",en:"Start the tasks ▶"},
+ listen:{ru:"Послушать",en:"Listen"},
+ ok:{ru:"Верно!",en:"Correct!"},no:{ru:"Не совсем.",en:"Not quite."},rightIs:{ru:"Правильно:",en:"Correct:"},
+ task:{ru:"Задание",en:"Task"},
+ passT:{ru:"Урок пройден!",en:"Lesson complete!"},failT:{ru:"Почти! Попробуем ещё раз.",en:"Almost! Let's try again."},
+ of:{ru:"из",en:"out of"},need:{ru:"Нужно верных ответов:",en:"Correct answers needed:"},
+ play:{ru:"Покрути сам ▶",en:"Play with it ▶"},again:{ru:"Ещё раз",en:"Try again"},
+ reread:{ru:"Послушать объяснение ещё раз",en:"Hear the lesson again"},toLessons:{ru:"К урокам",en:"Back to lessons"},
+ done:{ru:"Готово ▶",en:"Done ▶"},freeT:{ru:"Покрути сам",en:"Play with it"},exit:{ru:"К урокам",en:"To lessons"}};
+const lang=()=>Clock.setup().main||"ru";
+const ui=o=>o[lang()]||o.en||o.ru;
+const tx=o=>o==null?"":typeof o==="string"?o:(o[lang()]||o.ru||o.en||"");
+const DATA=()=>window.THEME_DATA;
+
+/* ---- прогресс ---- */
+let prog={};try{prog=JSON.parse(localStorage.getItem("clock_progress"))||{}}catch(e){}
+const saveProg=()=>{try{localStorage.setItem("clock_progress",JSON.stringify(prog))}catch(e){}};
+const done=id=>!!(prog[id]&&prog[id].done);
+
+/* ---- голос (читает вслух встроенным голосом устройства) ---- */
+let mute=false;try{mute=localStorage.getItem("clock_mute")==="1"}catch(e){}
+const canSay="speechSynthesis" in window;
+function speak(text){
+  if(!canSay||!text)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+    u.lang={ru:"ru-RU",en:"en-US",sw:"sw-TZ"}[lang()]||"en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+}
+const say=t=>{if(!mute)speak(t)};
+const hush=()=>{if(canSay)try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---- показ экрана ---- */
+function put(nodes){
+  stopAnims();$("dots").style.display="none";$("screen").classList.remove("first");
+  $("screen").replaceChildren(...nodes);
+  const sc=$("screen");sc.classList.remove("enter");void sc.offsetWidth;sc.classList.add("enter");window.scrollTo(0,0);
+}
+const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const plain=(f,cls)=>{const b=el("button",{type:"button",className:cls},...[].concat(f.k));b.onclick=f.fn;return b};
+
+/* ---- картинки: {img}, {sky:час}, {emoji}, {big}, {fn}, массив, подпись cap ---- */
+function pic(p,cls=""){
+  if(Array.isArray(p))return el("div",{className:"pics "+cls},...p.map(x=>pic(x,cls)));
+  const w=el("figure",{className:"pic "+cls});
+  if(p.img)w.append(el("img",{src:p.img,alt:""}));
+  else if(p.sky!=null){const d=el("div",{className:"skybox"});d.innerHTML=skySVG(p.sky);w.append(d)}
+  else if(p.emoji)w.append(el("div",{className:"emo",textContent:p.emoji,"aria-hidden":"true"}));
+  else if(p.big)w.append(el("div",{className:"bigtxt",textContent:p.big}));
+  else if(p.fn)w.append(p.fn());
+  if(p.cap)w.append(el("figcaption",{textContent:tx(p.cap)}));
+  return w;
+}
+
+/* ---- верхняя полоска ---- */
+function bar(prog_,total){
+  const dots=el("div",{className:"pd"});
+  if(total)for(let i=0;i<total;i++)dots.append(el("i",{className:i<prog_?"on":i===prog_?"now":""}));
+  const x=el("button",{type:"button",className:"xbtn","aria-label":ui(U.exit),textContent:"✕"});x.onclick=()=>{hush();trail()};
+  const parts=[x,dots];
+  if(canSay){const m=el("button",{type:"button",className:"xbtn",textContent:mute?"🔇":"🔊","aria-label":"sound"});
+    m.onclick=()=>{mute=!mute;try{localStorage.setItem("clock_mute",mute?"1":"0")}catch(e){}if(mute)hush();m.textContent=mute?"🔇":"🔊"};parts.push(m)}
+  return el("div",{className:"bar"},...parts);
+}
+function sayBtn(text){
+  if(!canSay)return null;
+  const b=el("button",{type:"button",className:"say","aria-label":ui(U.listen),textContent:"🔊"});
+  b.onclick=()=>speak(text);return b;
+}
+
+/* ---- тропинка ---- */
+function trail(){
+  hush();
+  const out=[],sk=Clock.setup().skin;
+  const hero=el("div",{className:"hero"},el("h1",{textContent:ui(U.lessons)}));
+  out.push(hero);
+  THEMES.forEach(t=>{
+    if(t.need&&!Clock.setup().sys.includes(t.need))return;
+    const th=DATA()[t.n],prev=DATA()[t.n-1];
+    const open=th&&(t.n===1||(prev&&prev.lessons.every(l=>done(l.id))));
+    const name=tx(t);
+    if(!th||!open){out.push(el("div",{className:"theme lock"},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:th?"🔒":ui(U.soon)})));return}
+    const nd=th.lessons.filter(l=>done(l.id)).length;
+    out.push(el("div",{className:"theme open"},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:`${nd}/${th.lessons.length}`})));
+    th.lessons.forEach((L,i)=>{
+      const ok=i===0||done(th.lessons[i-1].id),dn=done(L.id);
+      const b=el("button",{type:"button",className:"lesson"+(dn?" done":"")+(ok&&!dn?" cur":""),disabled:!ok},
+        el("span",{className:"lc",textContent:dn?"✓":ok?"▶":"🔒"}),
+        el("span",{className:"lt"},el("b",{textContent:L.id+"  "+tx(L.title)}),dn&&prog[L.id].best!=null?el("small",{textContent:`⭐ ${prog[L.id].best}/10`}):null));
+      b.onclick=()=>intro(th,i,0);out.push(b);
+    });
+  });
+  const st=el("button",{type:"button",className:"back",textContent:ui(U.settings)});st.onclick=()=>Clock.settings();
+  out.push(st);
+  put(out);
+}
+
+/* ---- объяснение ---- */
+function intro(th,li,k){
+  const L=th.lessons[li],S=L.intro[k],last=k===L.intro.length-1,text=tx(S.text);
+  const stage=el("div",{className:"stage"},pic(S.pic),el("div",{className:"say-row"},sayBtn(text),el("p",{className:"big",textContent:text})));
+  const nx=el("button",{type:"button",className:"go",textContent:ui(last?U.toEx:U.next)});
+  nx.onclick=()=>last?runEx(th,li,0,[]):intro(th,li,k+1);
+  const out=[bar(k,L.intro.length),el("h2",{className:"center",textContent:L.id+"  "+tx(L.title)}),stage,nx];
+  if(k>0){const bk=el("button",{type:"button",className:"back",textContent:ui(U.back)});bk.onclick=()=>intro(th,li,k-1);out.push(bk)}
+  put(out);say(text);
+}
+
+/* ---- задания ---- */
+function runEx(th,li,i,res){
+  const L=th.lessons[li],E=L.ex[i],n=L.ex.length,q=tx(E.q);
+  const head=[bar(i,n),el("div",{className:"stars"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"})))];
+  const qbox=el("div",{className:"stage q"},E.pic?pic(E.pic):null,el("div",{className:"say-row"},sayBtn(q),el("p",{className:"big",textContent:q})));
+  const fb=el("div",{className:"fb",hidden:true}),nx=el("button",{type:"button",className:"go",textContent:ui(U.next),hidden:true});
+  const fin=ok=>{
+    const r=[...res,ok];
+    fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
+    const ct=E.kind==="choice"?tx(E.opts[E.a].t):"";
+    fb.textContent=ok?"⭐ "+ui(U.ok):ui(U.no)+(ct?" "+ui(U.rightIs)+" "+ct:"");
+    nx.hidden=false;nx.onclick=()=>i+1<n?runEx(th,li,i+1,r):result(th,li,r);
+    if(ok&&!still)fb.classList.add("pop");
+    nx.scrollIntoView({block:"nearest",behavior:"smooth"});
+  };
+  let body;
+  if(E.kind==="choice"){
+    const opts=el("div",{className:"opts"+(E.opts.some(o=>o.pic)?" withpic":"")});
+    const bs=E.opts.map((o,j)=>{
+      const b=el("button",{type:"button",className:"opt"},o.pic?pic(o.pic,"sm"):null,o.t?el("span",{textContent:tx(o.t)}):null);
+      b.onclick=()=>{bs.forEach((x,m)=>{x.disabled=true;if(m===E.a)x.classList.add("good")});if(j!==E.a)b.classList.add("bad");fin(j===E.a)};
+      return b});
+    opts.append(...bs);body=opts;
+  }else{
+    const cnt=E.items.length;let nxt=0,bad=false;
+    const slots=E.items.map((_,j)=>el("div",{className:"slot",textContent:j+1}));
+    let ord=[...E.items.keys()];if(cnt>1)while(ord.every((v,j)=>v===j))ord=shuffle(ord);else ord=shuffle(ord);
+    const cards=ord.map(idx=>{
+      const b=el("button",{type:"button",className:"opt card"},pic(E.items[idx].pic,"sm"),E.items[idx].t?el("span",{textContent:tx(E.items[idx].t)}):null);
+      b.onclick=()=>{
+        if(idx===nxt){slots[nxt].replaceChildren(pic(E.items[idx].pic,"sm"));slots[nxt].classList.add("filled");b.hidden=true;nxt++;if(nxt===cnt)fin(!bad)}
+        else{bad=true;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}};
+      return b});
+    body=el("div",{},el("div",{className:"slots"},...slots),el("div",{className:"cards",style:`display:grid;grid-template-columns:repeat(${cnt===4?2:cnt},1fr)`},...cards));
+  }
+  put([...head,qbox,body,fb,nx]);say(q);
+}
+
+/* ---- результат ---- */
+function result(th,li,res){
+  hush();
+  const L=th.lessons[li],n=res.filter(Boolean).length,pass=n>=PASS;
+  if(pass){const p=prog[L.id]||{};prog[L.id]={done:true,best:Math.max(p.best||0,n)};saveProg()}
+  const sk=Clock.setup().skin;
+  const out=[el("div",{className:"hero res"},el("h1",{textContent:ui(pass?U.passT:U.failT)}),
+    el("div",{className:"bigscore",textContent:`${n} ${ui(U.of)} ${res.length}`}),
+    el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),
+    pass?el("div",{className:"rew"},icon(sk||"classic")):el("p",{textContent:`${ui(U.need)} ${PASS}`}))];
+  if(pass){
+    out.push(plain({k:ui(U.play),fn:()=>free(th,li)},"go"),plain({k:ui(U.toLessons),fn:trail},"back"));
+  }else{
+    out.push(plain({k:ui(U.again),fn:()=>runEx(th,li,0,[])},"go"),plain({k:ui(U.reread),fn:()=>intro(th,li,0)},"back"),plain({k:ui(U.toLessons),fn:trail},"back"));
+  }
+  put(out);
+}
+
+/* ---- «покрути сам» ---- */
+function free(th,li){
+  const L=th.lessons[li],host=el("div",{className:"free"});
+  const out=[el("div",{className:"hero"},el("h1",{textContent:ui(U.freeT)}),L.freeHint?el("p",{textContent:tx(L.freeHint)}):null),host,plain({k:ui(U.done),fn:trail},"go")];
+  put(out);
+  if(L.free)L.free(host);
+  if(L.freeHint)say(tx(L.freeHint));
+}
+
+return {trail,PASS,free,runEx,intro};
+})();
+window.openTrail=Lessons.trail;

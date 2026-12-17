@@ -76,7 +76,7 @@ function hero(title,sub,clock){
 function render(){
   /* первый экран всегда по-английски, дальше на главном языке */
   const l=step===0?"en":s.main, t=T[l];
-  document.documentElement.lang=l;document.title=t.title;
+  document.documentElement.lang=l;document.title=t.title;$("dots").style.display="";
   $("dots").replaceChildren(...[0,1,2,3].map(i=>el("i",{className:i===step?"on":""})));
   stopAnims();
   $("screen").classList.toggle("first",step===0);
@@ -111,11 +111,12 @@ function render(){
     out.push(nav(!!s.skin,t.start,()=>{
       saved=true;
       try{localStorage.setItem("clock_setup",JSON.stringify(s));localStorage.setItem("clock_lang",s.main);localStorage.setItem("clock_sys",s.sys[0])}catch(e){}
+      window.openTrail();
     }));
-    if(saved)out.push(el("div",{className:"note"},el("p",{textContent:t.saved}),el("a",{href:"demo-football.html",textContent:t.demo})));
   }
   if(step)out.push(btn([t.back],null,()=>go(step-1),"back"));
   if(step===1&&window.startGlobe){const c=el("canvas",{width:440,height:440,className:"globe"});c.setAttribute("aria-hidden","true");out.push(c);timers.push(setTimeout(()=>{stopGlobe=window.startGlobe(c)},0))}
   $("screen").replaceChildren(...out);
 }
-render();
+window.Clock={setup:()=>s,settings:()=>{step=0;saved=false;render()}};
+if(s.main&&s.place&&s.skin&&s.sys.length)window.openTrail();else render();
