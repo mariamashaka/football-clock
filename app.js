@@ -27,7 +27,7 @@ const ORDER=["en","ru","sw"], SYS=["12","24","sw"];
 let s={main:null,langs:[],place:null,sys:[],skin:null}, step=0, saved=false;
 try{const d=JSON.parse(localStorage.getItem("clock_setup"));if(d&&T[d.main]&&Array.isArray(d.langs)&&PLACES[d.place]&&Array.isArray(d.sys))s=d}catch(e){}
 
-const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k.includes("-"))e.setAttribute(k,props[k]);else e[k]=props[k]}e.append(...kids.filter(k=>k!=null));return e};
 function btn(kids,pressed,fn,cls="choice"){
   const b=el("button",{type:"button",className:cls},...kids);
   if(pressed!==null)b.setAttribute("aria-pressed",pressed);
@@ -37,6 +37,16 @@ const go=n=>{step=n;saved=false;window.scrollTo(0,0);const sc=$("screen");sc.cla
 const toggle=(list,v,order)=>order.filter(x=>x===v?!list.includes(v):list.includes(x));
 function nav(ok,label,fn){
   const n=btn([label],null,fn,"go");n.disabled=!ok;return n;
+}
+/* переключатель языка: стоит на каждом экране */
+function langBar(after){
+  const w=el("div",{className:"langs"});
+  [["ru","RU"],["en","EN"],["sw","SW"]].forEach(([k,t])=>{
+    const b=el("button",{type:"button",className:"lg",textContent:t,"aria-pressed":s.main===k,title:LANGS[k]});
+    b.onclick=()=>{s.main=k;if(!s.langs.includes(k))s.langs=ORDER.filter(x=>x===k||s.langs.includes(x));
+      try{localStorage.setItem("clock_setup",JSON.stringify(s));localStorage.setItem("clock_lang",k)}catch(e){}after()};
+    w.append(b)});
+  return w;
 }
 /* ---- движущиеся картинки ---- */
 const NS="http://www.w3.org/2000/svg", still=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -116,6 +126,7 @@ function render(){
   }
   if(step)out.push(btn([t.back],null,()=>go(step-1),"back"));
   if(step===1&&window.startGlobe){const c=el("canvas",{width:440,height:440,className:"globe"});c.setAttribute("aria-hidden","true");out.push(c);timers.push(setTimeout(()=>{stopGlobe=window.startGlobe(c)},0))}
+  if(step)out.unshift(langBar(render));
   $("screen").replaceChildren(...out);
 }
 window.Clock={setup:()=>s,settings:()=>{step=0;saved=false;render()}};

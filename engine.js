@@ -5,28 +5,28 @@ window.THEME_DATA=window.THEME_DATA||{};
 const Lessons=(()=>{
 const PASS=8;
 const THEMES=[
- {n:1,ru:"Что такое время",en:"What is time"},
- {n:2,ru:"Часы и стрелки",en:"The clock and its hands"},
- {n:3,ru:"Ровно час",en:"On the hour"},
- {n:4,ru:"Минуты",en:"Minutes"},
- {n:5,ru:"Половина и четверти",en:"Half and quarters"},
- {n:6,ru:"24 часа",en:"24 hours",need:"24"},
- {n:7,ru:"Суахилийское время",en:"Swahili time",need:"sw"},
- {n:8,ru:"Разные циферблаты",en:"Different clock faces"},
- {n:9,ru:"Мастер",en:"Master"}];
+ {n:1,ru:"Что такое время",en:"What is time",sw:"Muda ni nini"},
+ {n:2,ru:"Часы и стрелки",en:"The clock and its hands",sw:"Saa na mikono yake"},
+ {n:3,ru:"Ровно час",en:"On the hour",sw:"Saa kamili"},
+ {n:4,ru:"Минуты",en:"Minutes",sw:"Dakika"},
+ {n:5,ru:"Половина и четверти",en:"Half and quarters",sw:"Nusu na robo"},
+ {n:6,ru:"24 часа",en:"24 hours",sw:"Saa 24",need:"24"},
+ {n:7,ru:"Суахилийское время",en:"Swahili time",sw:"Saa za Kiswahili",need:"sw"},
+ {n:8,ru:"Разные циферблаты",en:"Different clock faces",sw:"Nyuso tofauti za saa"},
+ {n:9,ru:"Мастер",en:"Master",sw:"Bingwa"}];
 const U={
- lessons:{ru:"Уроки",en:"Lessons"},soon:{ru:"скоро",en:"coming soon"},
- settings:{ru:"⚙ Настройки",en:"⚙ Settings"},
- next:{ru:"Дальше ▶",en:"Next ▶"},back:{ru:"◀ Назад",en:"◀ Back"},
- toEx:{ru:"К заданиям ▶",en:"Start the tasks ▶"},
- listen:{ru:"Послушать",en:"Listen"},
- ok:{ru:"Верно!",en:"Correct!"},no:{ru:"Не совсем.",en:"Not quite."},rightIs:{ru:"Правильно:",en:"Correct:"},
- task:{ru:"Задание",en:"Task"},
- passT:{ru:"Урок пройден!",en:"Lesson complete!"},failT:{ru:"Почти! Попробуем ещё раз.",en:"Almost! Let's try again."},
- of:{ru:"из",en:"out of"},need:{ru:"Нужно верных ответов:",en:"Correct answers needed:"},
- play:{ru:"Покрути сам ▶",en:"Play with it ▶"},again:{ru:"Ещё раз",en:"Try again"},
- reread:{ru:"Послушать объяснение ещё раз",en:"Hear the lesson again"},toLessons:{ru:"К урокам",en:"Back to lessons"},
- done:{ru:"Готово ▶",en:"Done ▶"},freeT:{ru:"Покрути сам",en:"Play with it"},exit:{ru:"К урокам",en:"To lessons"}};
+ lessons:{ru:"Уроки",en:"Lessons",sw:"Masomo"},soon:{ru:"скоро",en:"coming soon",sw:"inakuja"},
+ settings:{ru:"⚙ Настройки",en:"⚙ Settings",sw:"⚙ Mipangilio"},
+ next:{ru:"Дальше ▶",en:"Next ▶",sw:"Endelea ▶"},back:{ru:"◀ Назад",en:"◀ Back",sw:"◀ Rudi"},
+ toEx:{ru:"К заданиям ▶",en:"Start the tasks ▶",sw:"Kwenye mazoezi ▶"},
+ listen:{ru:"Послушать",en:"Listen",sw:"Sikiliza"},
+ ok:{ru:"Верно!",en:"Correct!",sw:"Sahihi!"},no:{ru:"Не совсем.",en:"Not quite.",sw:"Si sawa kabisa."},rightIs:{ru:"Правильно:",en:"Correct:",sw:"Jibu sahihi:"},
+ task:{ru:"Задание",en:"Task",sw:"Zoezi"},
+ passT:{ru:"Урок пройден!",en:"Lesson complete!",sw:"Umemaliza somo!"},failT:{ru:"Почти! Попробуем ещё раз.",en:"Almost! Let's try again.",sw:"Karibu! Jaribu tena."},
+ of:{ru:"из",en:"out of",sw:"kati ya"},need:{ru:"Нужно верных ответов:",en:"Correct answers needed:",sw:"Majibu sahihi yanayohitajika:"},
+ play:{ru:"Покрути сам ▶",en:"Play with it ▶",sw:"Cheza mwenyewe ▶"},again:{ru:"Ещё раз",en:"Try again",sw:"Jaribu tena"},
+ reread:{ru:"Послушать объяснение ещё раз",en:"Hear the lesson again",sw:"Sikiliza somo tena"},toLessons:{ru:"К урокам",en:"Back to lessons",sw:"Kwenye masomo"},
+ done:{ru:"Готово ▶",en:"Done ▶",sw:"Tayari ▶"},freeT:{ru:"Покрути сам",en:"Play with it",sw:"Cheza mwenyewe"},exit:{ru:"К урокам",en:"To lessons",sw:"Kwenye masomo"}};
 const lang=()=>Clock.setup().main||"ru";
 const ui=o=>o[lang()]||o.en||o.ru;
 const tx=o=>o==null?"":typeof o==="string"?o:(o[lang()]||o.ru||o.en||"");
@@ -49,8 +49,9 @@ const say=t=>{if(!mute)speak(t)};
 const hush=()=>{if(canSay)try{speechSynthesis.cancel()}catch(e){}};
 
 /* ---- показ экрана ---- */
+let redo=null;
 function put(nodes){
-  stopAnims();$("dots").style.display="none";$("screen").classList.remove("first");
+  hush();stopAnims();nodes=[langBar(()=>redo&&redo()),...nodes];$("dots").style.display="none";$("screen").classList.remove("first");
   $("screen").replaceChildren(...nodes);
   const sc=$("screen");sc.classList.remove("enter");void sc.offsetWidth;sc.classList.add("enter");window.scrollTo(0,0);
 }
@@ -88,7 +89,7 @@ function sayBtn(text){
 
 /* ---- тропинка ---- */
 function trail(){
-  hush();
+  redo=trail;
   const out=[],sk=Clock.setup().skin;
   const hero=el("div",{className:"hero"},el("h1",{textContent:ui(U.lessons)}));
   out.push(hero);
@@ -115,6 +116,7 @@ function trail(){
 
 /* ---- объяснение ---- */
 function intro(th,li,k){
+  redo=()=>intro(th,li,k);
   const L=th.lessons[li],S=L.intro[k],last=k===L.intro.length-1,text=tx(S.text);
   const stage=el("div",{className:"stage"},pic(S.pic),el("div",{className:"say-row"},sayBtn(text),el("p",{className:"big",textContent:text})));
   const nx=el("button",{type:"button",className:"go",textContent:ui(last?U.toEx:U.next)});
@@ -126,6 +128,7 @@ function intro(th,li,k){
 
 /* ---- задания ---- */
 function runEx(th,li,i,res){
+  redo=()=>runEx(th,li,i,res);
   const L=th.lessons[li],E=L.ex[i],n=L.ex.length,q=tx(E.q);
   const head=[bar(i,n),el("div",{className:"stars"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"})))];
   const qbox=el("div",{className:"stage q"},E.pic?pic(E.pic):null,el("div",{className:"say-row"},sayBtn(q),el("p",{className:"big",textContent:q})));
@@ -164,7 +167,7 @@ function runEx(th,li,i,res){
 
 /* ---- результат ---- */
 function result(th,li,res){
-  hush();
+  redo=()=>result(th,li,res);
   const L=th.lessons[li],n=res.filter(Boolean).length,pass=n>=PASS;
   if(pass){const p=prog[L.id]||{};prog[L.id]={done:true,best:Math.max(p.best||0,n)};saveProg()}
   const sk=Clock.setup().skin;
@@ -182,6 +185,7 @@ function result(th,li,res){
 
 /* ---- «покрути сам» ---- */
 function free(th,li){
+  redo=()=>free(th,li);
   const L=th.lessons[li],host=el("div",{className:"free"});
   const out=[el("div",{className:"hero"},el("h1",{textContent:ui(U.freeT)}),L.freeHint?el("p",{textContent:tx(L.freeHint)}):null),host,plain({k:ui(U.done),fn:trail},"go")];
   put(out);

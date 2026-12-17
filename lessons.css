@@ -88,3 +88,7 @@
 .strip{min-height:120px;border:3px dashed var(--line);border-radius:20px;padding:8px}
 .opt.sm{min-height:0;padding:6px;flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.pop,.shake,.fb.pop{animation:none}}
+
+.langs{display:flex;justify-content:flex-end;gap:6px}
+.lg{min-width:48px;min-height:38px;padding:4px 10px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:16px}
+.lg[aria-pressed=true]{background:var(--yellow);border-color:var(--teal)}
