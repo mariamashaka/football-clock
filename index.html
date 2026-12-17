@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Футбольные часы</title>
+<meta name="claude:search" content="Футбольные часы: тренажёр для детей, чтобы научиться определять время по стрелкам. Уроки и тесты, пять циферблатов, пять уровней, 12-часовое, 24-часовое и суахилийское время. Русский, суахили и английский.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"Nunito","Trebuchet MS",sans-serif;color:#fff;min-height:100vh;background:repeating-linear-gradient(#247f40 0 60px,#21753b 60px 120px);text-align:center}
+main{max-width:520px;margin:0 auto;padding:10px 12px 30px;display:flex;flex-direction:column;gap:10px;align-items:center}
+button,select{font:inherit;font-weight:800;border:0;border-radius:16px;background:#fff;color:#14532d;padding:10px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#ffd93b}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.big{font-size:24px;padding:18px;width:100%}
+h1{font-size:25px}h2{font-size:21px}
+p{line-height:1.45}
+label{font-size:14px;font-weight:800;display:flex;flex-direction:column;gap:3px;text-align:left;flex:1;min-width:140px}
+.card{background:#fff;color:#17301f;border-radius:18px;padding:14px;width:100%;font-size:17px}
+svg{width:min(88vw,380px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.read{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.ans button{font-size:19px;min-height:62px}
+.ans button.ok{background:#ffd93b;outline:4px solid #14532d}
+.ans button.no{background:#ffc9c9}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const app=document.getElementById("app");
+const store={get(k,d){try{return localStorage.getItem("clock_"+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem("clock_"+k,v)}catch(e){}}};
+let lang=store.get("lang","ru"), screen="home", lesson=0, quiz=null, goals=+store.get("goals",0);
+let cfg={dial:store.get("dial","full"),sys:store.get("sys","12"),level:+store.get("level",1),kind:store.get("kind","read")};
+
+const L={
+ru:{title:"⚽ Футбольные часы",learn:"📘 Учиться",test:"🥅 Тесты",home:"🏠 Домой",goals:"Всего голов",dial:"Циферблат",sys:"Время",level:"Уровень",kind:"Задание",start:"⚽ Начать матч",
+ dials:{full:"С подсказками",plain:"Цифры 1–12",roman:"Римские",four:"12, 3, 6, 9",ticks:"Без цифр",mix:"Все по очереди"},
+ sysN:{"12":"12 часов","24":"24 часа",sw:"Суахили"},
+ levels:["1. Ровно","2. Половина","3. Четверть","4. По 5 минут","5. Любые минуты"],
+ kinds:{read:"Который час? (цифры)",say:"Как это сказать?",set:"Поставь стрелки"},
+ q:{read:"Который час?",say:"Как это сказать?",set:"Поставь на часах:"},
+ check:"✅ Проверить",goal:"⚽ ГОЛ!",miss:"Мимо ворот. Правильно:",next:"Дальше ➡️",prev:"⬅️ Назад",again:"🔁 Ещё матч",result:"Конец матча!",drag:"Крути стрелочки пальчиком",
+ tip:"Чёрная (часы) прошла {h}. Серая (минуты) показывает {m}."},
+sw:{title:"⚽ Saa ya mpira",learn:"📘 Kujifunza",test:"🥅 Majaribio",home:"🏠 Mwanzo",goals:"Magoli yote",dial:"Uso wa saa",sys:"Aina ya saa",level:"Kiwango",kind:"Zoezi",start:"⚽ Anza mechi",
+ dials:{full:"Yenye msaada",plain:"Namba 1–12",roman:"Kirumi",four:"12, 3, 6, 9",ticks:"Bila namba",mix:"Zote"},
+ sysN:{"12":"Saa 12","24":"Saa 24",sw:"Kiswahili"},
+ levels:["1. Kamili","2. Nusu","3. Robo","4. Dakika 5","5. Dakika zote"],
+ kinds:{read:"Ni saa ngapi? (namba)",say:"Unasemaje?",set:"Weka mishale"},
+ q:{read:"Ni saa ngapi?",say:"Unasemaje?",set:"Weka saa hii:"},
+ check:"✅ Angalia",goal:"⚽ GOOOLI!",miss:"Umekosa. Jibu sahihi:",next:"Endelea ➡️",prev:"⬅️ Nyuma",again:"🔁 Mechi nyingine",result:"Mechi imekwisha!",drag:"Zungusha mishale kwa kidole",
+ tip:"Mshale mweusi (saa) umepita {h}. Wa kijivu (dakika) unaonyesha {m}."},
+en:{title:"⚽ Football clock",learn:"📘 Learn",test:"🥅 Tests",home:"🏠 Home",goals:"Total goals",dial:"Clock face",sys:"Time type",level:"Level",kind:"Task",start:"⚽ Start the match",
+ dials:{full:"With helpers",plain:"Numbers 1–12",roman:"Roman",four:"12, 3, 6, 9",ticks:"No numbers",mix:"All in turn"},
+ sysN:{"12":"12-hour","24":"24-hour",sw:"Swahili"},
+ levels:["1. O'clock","2. Half","3. Quarter","4. Every 5 min","5. Any minute"],
+ kinds:{read:"What time? (numbers)",say:"How do you say it?",set:"Set the hands"},
+ q:{read:"What time is it?",say:"How do you say it?",set:"Set the clock to:"},
+ check:"✅ Check",goal:"⚽ GOAL!",miss:"Missed. The right answer:",next:"Next ➡️",prev:"⬅️ Back",again:"🔁 Another match",result:"Full time!",drag:"Turn the hands with your finger",
+ tip:"The black hand (hours) has passed {h}. The grey hand (minutes) shows {m}."}};
+
+const mod=(x,n)=>((x%n)+n)%n;
+const pad=n=>String(n).padStart(2,"0");
+const h12=h=>mod(h,12)||12;
+const swH=h=>mod(h-6,12)||12;
+function period(h,l){
+  const i=h>=5&&h<12?0:h>=12&&h<16?1:h>=16&&h<(l==="sw"?19:22)?2:3;
+  return {ru:["🌅 утро","☀️ день","🌇 вечер","🌙 ночь"],sw:["🌅 asubuhi","☀️ mchana","🌇 jioni","🌙 usiku"],en:["🌅 morning","☀️ afternoon","🌇 evening","🌙 night"]}[l][i];
+}
+/* t = минуты от полуночи, 0..1439 */
+function digits(t,sys){
+  t=mod(t,1440);const h=Math.floor(t/60),m=pad(t%60);
+  return sys==="24"?`${pad(h)}:${m}`:sys==="sw"?`saa ${swH(h)}:${m}`:`${h12(h)}:${m}`;
+}
+const ruCard=["","час","два","три","четыре","пять","шесть","семь","восемь","девять","десять","одиннадцать","двенадцать"];
+const ruOrd=["","первого","второго","третьего","четвёртого","пятого","шестого","седьмого","восьмого","девятого","десятого","одиннадцатого","двенадцатого"];
+const enN=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+const swN=["","moja","mbili","tatu","nne","tano","sita","saba","nane","tisa","kumi","kumi na moja","kumi na mbili"];
+const ruMin=n=>n%10===1&&n!==11?"минута":n%10>=2&&n%10<=4&&(n<10||n>20)?"минуты":"минут";
+function words(t,l){
+  t=mod(t,1440);const h=Math.floor(t/60),m=t%60,r=60-m;
+  if(l==="ru"){
+    const a=h12(h),b=h12(h+1);
+    if(m===0)return `ровно ${a===1?"час":ruCard[a]+(a<5?" часа":" часов")}`;
+    if(m===15)return `четверть ${ruOrd[b]}`;
+    if(m===30)return `половина ${ruOrd[b]}`;
+    if(m===45)return `без четверти ${ruCard[b]}`;
+    if(m<30)return `${m} ${ruMin(m)} ${ruOrd[b]}`;
+    if(m>30&&r<30)return `без ${r} ${r%10===1&&r!==11?"минуты":"минут"} ${ruCard[b]}`;
+    return `${ruCard[a]} ${m}`;
+  }
+  if(l==="sw"){
+    const a=swN[swH(h)],b=swN[swH(h+1)];
+    if(m===0)return `saa ${a} kamili`;
+    if(m===15)return `saa ${a} na robo`;
+    if(m===30)return `saa ${a} na nusu`;
+    if(m===45)return `saa ${b} kasorobo`;
+    return m<30?`saa ${a} na dakika ${m}`:`saa ${b} kasoro dakika ${r}`;
+  }
+  const a=enN[h12(h)],b=enN[h12(h+1)];
+  if(m===0)return `${a} o'clock`;
+  if(m===15)return `quarter past ${a}`;
+  if(m===30)return `half past ${a}`;
+  if(m===45)return `quarter to ${b}`;
+  const n=m<30?m:r;
+  return `${n}${n%5?n===1?" minute":" minutes":""} ${m<30?"past "+a:"to "+b}`;
+}
+
+/* ---------- часы ---------- */
+function clock(dial,start,onChange){
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","-160 -160 320 320");
+  const el=(tag,at,par=svg)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.append(e);return e};
+  const text=(s,r,i,size,fill)=>{const a=i*Math.PI/6;el("text",{x:Math.sin(a)*r,y:-Math.cos(a)*r,"text-anchor":"middle","dominant-baseline":"central","font-size":size,"font-weight":800,fill}).textContent=s};
+  el("circle",{r:157,fill:"#fff",stroke:"#111","stroke-width":5});
+  const full=dial==="full";
+  for(let i=0;i<60;i++){const big=i%5===0;el("line",{y1:-153,y2:big?-140:-147,stroke:"#111","stroke-width":big?4:1.5,transform:`rotate(${i*6})`})}
+  const rom=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+  for(let n=1;n<=12;n++){
+    if(dial==="plain")text(n,118,n,28,"#111");
+    if(dial==="roman")text(rom[n-1],116,n,23,"#111");
+    if(dial==="four"&&n%3===0)text(n,116,n,34,"#111");
+    if(full){text(n,104,n,25,"#111");text(n+12,77,n,14,"#b91c1c");text(pad(n*5%60),129,n,13,"#1d4ed8")}
+  }
+  const hr=el("g",{}),mn=el("g",{});
+  el("line",{y1:14,y2:full?-112:-120,stroke:"#8a9099","stroke-width":7,"stroke-linecap":"round"},mn);
+  el("circle",{cy:full?-112:-120,r:9,fill:"#8a9099"},mn);
+  el("line",{y1:12,y2:-64,stroke:"#111","stroke-width":12,"stroke-linecap":"round"},hr);
+  el("circle",{cy:-64,r:12,fill:"#111"},hr);
+  el("circle",{r:17,fill:"#fff",stroke:"#111","stroke-width":2});
+  el("text",{"text-anchor":"middle","dominant-baseline":"central","font-size":24}).textContent="⚽";
+  let t=start,drag=null,last=0;
+  const draw=()=>{hr.setAttribute("transform",`rotate(${mod(t,720)/2})`);mn.setAttribute("transform",`rotate(${mod(t,60)*6})`)};
+  const set=v=>{t=mod(Math.round(v),1440);draw();onChange&&onChange(t)};
+  draw();
+  if(onChange){
+    svg.style.cursor="grab";
+    const point=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;return{a:mod(Math.atan2(x,-y)*180/Math.PI,360),d:Math.hypot(x,y)*320/b.width}};
+    const diff=(a,b)=>mod(a-b+180,360)-180;
+    svg.onpointerdown=e=>{const p=point(e);drag=p.d>85||Math.abs(diff(p.a,mod(t,60)*6))<Math.abs(diff(p.a,mod(t,720)/2))?"m":"h";last=p.a;svg.setPointerCapture(e.pointerId)};
+    svg.onpointermove=e=>{
+      if(!drag)return;const p=point(e);
+      if(drag==="m"){const d=Math.round(diff(p.a,last)/6);if(d){last=mod(last+d*6,360);set(t+d)}}
+      else{const d=Math.round(diff(p.a,mod(t,720)/2)/30);if(d)set(t+d*60)}
+    };
+    svg.onpointerup=svg.onpointercancel=()=>drag=null;
+  }
+  return{svg,get:()=>t,set};
+}
+
+/* ---------- уроки ---------- */
+const lessons=[
+ {t:9*60,dial:"plain",ru:["Две стрелки","Маленькая чёрная показывает часы. Длинная серая показывает минуты. Чёрная ходит медленно, серая быстро. Покрути серую!"],sw:["Mishale miwili","Mshale mfupi mweusi unaonyesha saa. Mshale mrefu wa kijivu unaonyesha dakika. Zungusha!"],en:["Two hands","The short black hand shows hours. The long grey hand shows minutes. Black is slow, grey is fast. Try it!"]},
+ {t:3*60,dial:"plain",ru:["Ровно","Если длинная стрелка смотрит на 12, это «ровно». Тогда смотрим только на чёрную."],sw:["Kamili","Mshale mrefu ukiwa kwenye 12, ni «kamili». Angalia mshale mfupi."],en:["O'clock","When the long hand is on 12, it is o'clock. Look at the short hand."]},
+ {t:2*60+25,dial:"full",ru:["Считаем минуты","Каждая большая цифра для длинной стрелки это 5 минут: 1 это 5, 2 это 10, 3 это 15. Синие цифры подсказывают."],sw:["Kuhesabu dakika","Kwa mshale mrefu kila namba kubwa ni dakika 5: 1 ni 5, 2 ni 10. Namba za bluu zinasaidia."],en:["Counting minutes","For the long hand each big number means 5 minutes: 1 is 5, 2 is 10. The blue numbers help."]},
+ {t:4*60+30,dial:"plain",ru:["Половина","Длинная на 6: прошло полчаса. 4:30 это «половина пятого», потому что идёт уже пятый час. Чёрная стоит между 4 и 5."],sw:["Nusu","Mshale mrefu kwenye 6 ni nusu saa. Mshale mfupi upo kati ya namba mbili: tunataja ule uliopita."],en:["Half past","Long hand on 6 means half past. The short hand is between two numbers: we say the one it has passed."]},
+ {t:7*60+15,dial:"plain",ru:["Четверть","Круг делим на 4 части. На 3: «четверть восьмого» (7:15). Поставь на 9: «без четверти восемь» (7:45)."],sw:["Robo","Mshale kwenye 3: «na robo». Kwenye 9: «kasorobo», yaani bado robo kufika saa inayofuata."],en:["Quarters","Long hand on 3: quarter past. On 9: quarter to the next hour."]},
+ {t:17*60+20,dial:"full",ru:["24 часа","В сутках 24 часа, а на часах только 12. После 12 дня прибавляем 12: 5 часов вечера это 17:00. Смотри на красные цифры и на солнышко."],sw:["Saa 24","Siku ina saa 24. Baada ya saa sita mchana tunaongeza 12: 5 ya Kizungu jioni ni 17:00. Angalia namba nyekundu."],en:["24 hours","A day has 24 hours. After noon we add 12: 5 pm is 17:00. Look at the red numbers."]},
+ {t:7*60,dial:"plain",ru:["Суахилийское время","День начинается в 6 утра. Когда по-европейски 7, по-суахили это 1 (saa moja). Секрет: смотри на цифру НАПРОТИВ чёрной стрелки. Это разница в 6 часов."],sw:["Saa za Kiswahili","Siku inaanza saa 12 asubuhi. Saa 7 ya Kizungu ni saa 1 (saa moja). Siri: angalia namba iliyo MKABALA na mshale mfupi."],en:["Swahili time","The day starts at 6 am. When European time is 7, Swahili time is 1 (saa moja). Secret: read the number OPPOSITE the short hand."]},
+ {t:10*60+10,dial:"ticks",ru:["Разные часы","Бывают римские цифры, только 4 цифры или совсем без цифр. Места цифр всегда те же: 12 наверху, 3 справа, 6 внизу, 9 слева."],sw:["Saa tofauti","Kuna saa za Kirumi, zenye namba 4 tu, au bila namba. Nafasi hazibadiliki: 12 juu, 3 kulia, 6 chini, 9 kushoto."],en:["Different clocks","Some clocks have Roman numbers, only 4 numbers, or none. The places never change: 12 top, 3 right, 6 bottom, 9 left."]}
+];
+
+/* ---------- тесты ---------- */
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function randomTime(level){
+  const m=level===1?0:level===2?[0,30,30][rnd(3)]:level===3?[15,30,45,15,45,0][rnd(6)]:level===4?rnd(12)*5:rnd(60);
+  return rnd(24)*60+m;
+}
+/* слова на суахили всегда считают часы по-суахилийски */
+const sayLang=()=>cfg.sys==="sw"?"sw":lang;
+const show=t=>cfg.kind==="say"?words(t,sayLang()):digits(t,cfg.sys);
+function options(t){
+  const m=t%60,h=Math.floor(t/60);
+  const swapped=h*60+mod(Math.round(mod(t,720)/12),60);
+  const wrong=shuffle([t+60,t-60,t+360,swapped,h*60+mod(m/5|0,60),h*60+mod(60-m,60),t+720,t+30,t+15,t+120,t+5]);
+  const seen=new Set([show(t)]),out=[show(t)];
+  for(const w of wrong){const s=show(mod(Math.round(w),1440));if(!seen.has(s)){seen.add(s);out.push(s)}if(out.length===4)break}
+  return shuffle(out);
+}
+function newQuestion(){
+  let t;do t=randomTime(cfg.level);while(t===quiz.t);
+  const faces=["full","plain","roman","four","ticks"];
+  quiz.t=t;quiz.done=false;quiz.picked=null;quiz.face=cfg.dial==="mix"?faces[quiz.n%5]:cfg.dial;
+  quiz.opts=cfg.kind==="set"?null:options(t);
+  quiz.hand=cfg.kind==="set"?(t+180+rnd(6)*60)%1440:t;
+}
+
+/* ---------- экраны ---------- */
+function h(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.filter(k=>k!=null));return e}
+const btn=(label,fn,cls="")=>h("button",{type:"button",className:cls,onclick:fn},label);
+const go=s=>{screen=s;render();window.scrollTo(0,0)};
+function pick(key,label,list){
+  const s=h("select",{onchange:e=>{cfg[key]=key==="level"?+e.target.value:e.target.value;store.set(key,cfg[key])}},...list.map(([v,n])=>h("option",{value:v,textContent:n})));
+  s.value=String(cfg[key]);return h("label",{},label,s);
+}
+function render(){
+  const T=L[lang];document.documentElement.lang=lang;app.replaceChildren();
+  const top=h("div",{className:"row"});
+  if(screen!=="home")top.append(btn(T.home,()=>go("home")));
+  for(const l of ["sw","en","ru"]){
+    const b=btn(l.toUpperCase(),()=>{lang=l;store.set("lang",l);if(quiz&&quiz.opts&&cfg.kind==="say"){quiz.opts=options(quiz.t);quiz.done=false;quiz.picked=null}render()});
+    b.setAttribute("aria-pressed",l===lang);if(!(quiz&&quiz.done&&screen==="quiz"))top.append(b);
+  }
+  app.append(top);
+  if(screen==="home"){
+    app.append(h("h1",{},T.title),clock("full",10*60+10,()=>{}).svg,h("p",{},T.drag),
+      btn(T.learn,()=>{lesson=0;go("learn")},"big"),btn(T.test,()=>go("setup"),"big"),h("p",{},`⚽ ${T.goals}: ${goals}`));
+  }else if(screen==="learn"){
+    const s=lessons[lesson],[name,txt]=s[lang];
+    const read=h("div",{className:"read"}),say=h("div",{className:"card"});
+    let face=s.dial;const box=h("div");
+    const upd=t=>{
+      const hh=Math.floor(t/60);
+      read.textContent=`${digits(t,"12")}  ${period(hh,lang)}`;
+      say.replaceChildren(h("p",{},"🗣 "+words(t,lang)),h("p",{},`24: ${digits(t,"24")}  •  Kiswahili: ${digits(t,"sw")}`));
+    };
+    let c=clock(face,s.t,upd);box.append(c.svg);upd(s.t);
+    const faces=h("div",{className:"row"});
+    if(lesson===lessons.length-1)for(const f of ["plain","roman","four","ticks","full"])faces.append(btn(T.dials[f],()=>{c=clock(f,c.get(),upd);box.replaceChildren(c.svg)}));
+    const nav=h("div",{className:"row"},lesson?btn(T.prev,()=>{lesson--;render()}):null,
+      lesson<lessons.length-1?btn(T.next,()=>{lesson++;render()}):btn(T.test,()=>go("setup")));
+    app.append(h("h2",{},`${lesson+1}/${lessons.length}. ${name}`),h("div",{className:"card"},txt),box,faces,read,say,nav);
+  }else if(screen==="setup"){
+    app.append(h("h2",{},T.test),
+      h("div",{className:"row"},pick("kind",T.kind,Object.entries(T.kinds)),pick("level",T.level,T.levels.map((n,i)=>[i+1,n]))),
+      h("div",{className:"row"},pick("dial",T.dial,Object.entries(T.dials)),pick("sys",T.sys,Object.entries(T.sysN))),
+      btn(T.start,()=>{quiz={n:0,score:0,t:null};newQuestion();go("quiz")},"big"));
+  }else if(screen==="quiz"){
+    const t=quiz.t,hh=Math.floor(t/60);
+    app.append(h("h2",{},`${quiz.n+1}/10  •  ⚽ ${quiz.score}`),h("p",{},T.q[cfg.kind]));
+    if(cfg.kind==="set")app.append(h("div",{className:"read"},`${digits(t,cfg.sys)} ${period(hh,lang)}`));
+    else if(cfg.sys!=="12")app.append(h("div",{},period(hh,lang)));
+    const c=clock(quiz.face,quiz.done?t:quiz.hand,cfg.kind==="set"&&!quiz.done?v=>quiz.hand=v:null);
+    app.append(c.svg);
+    const finish=ok=>{quiz.done=true;quiz.ok=ok;if(ok){quiz.score++;goals++;store.set("goals",goals)}render()};
+    if(quiz.opts){
+      const box=h("div",{className:"ans"});
+      for(const o of quiz.opts){
+        const b=btn(o,()=>{if(!quiz.done){quiz.picked=o;finish(o===show(t))}});
+        if(quiz.done){if(o===show(t))b.className="ok";else if(o===quiz.picked)b.className="no"}
+        box.append(b);
+      }
+      app.append(box);
+    }else if(!quiz.done)app.append(btn(T.check,()=>finish(mod(quiz.hand-t,720)===0),"big"));
+    if(quiz.done){
+      const tip=T.tip.replace("{h}",h12(hh)).replace("{m}",t%60);
+      app.append(h("div",{className:"card"},
+        h("h2",{},quiz.ok?T.goal:T.miss),
+        quiz.ok?null:h("p",{},`${show(t)}`),
+        h("p",{},tip),h("p",{},`${digits(t,"12")} = ${digits(t,"24")} = ${digits(t,"sw")}`),h("p",{},"🗣 "+words(t,sayLang()))),
+        btn(T.next,()=>{if(++quiz.n>=10)go("end");else{newQuestion();go("quiz")}},"big"));
+    }
+  }else{
+    app.append(h("h1",{},T.result),h("div",{className:"read"},`⚽ ${quiz.score} / 10`),h("div",{style:"font-size:64px"},quiz.score>=8?"🏆":quiz.score>=5?"🥈":"💪"),
+      btn(T.again,()=>{quiz={n:0,score:0,t:null};newQuestion();go("quiz")},"big"),btn(T.learn,()=>{lesson=0;go("learn")},"big"));
+  }
+}
+render();
+</script>
+</body>
+</html>
