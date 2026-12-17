@@ -52,7 +52,7 @@ function makeClock(o={}){
       svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
     }};
   if(o.hl)api.hl(o.hl);
-  if(o.spin&&!still){
+  if(o.spin){
     const sp=o.spin,dt=40,hand_=sp.hand||"minute",dir=sp.dir||1,per=sp.period||6000;
     timers.push(setInterval(()=>{const d=dir*360*dt/per;
       if(hand_==="minute")api.set(sp.coupled?ha+d/12:null,ma+d);else if(hand_==="hour")api.set(ha+d);else api.set(null,null,sa+d)},dt));
