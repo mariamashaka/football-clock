@@ -1,134 +1,165 @@
 "use strict";
-/* Тема 1. Что такое время. Тексты на трёх языках: ru, en, sw.
+/* Тема 1. Часы и стрелки. Тексты на трёх языках: ru, en, sw.
    Суахили написан мной и ещё не проверен носителем языка. */
 (()=>{
 const T3=(ru,en,sw)=>({ru,en,sw});
-const D=n=>({img:"assets/d-"+n+".png"}), O=n=>({img:"assets/o-"+n+".png"});
-const SKYH={m:7.5,d:12.5,e:18.8,n:0.5};
-const sk=(h,cap)=>({sky:h,cap});
-const MORN=T3("Утро","Morning","Asubuhi"),DAY=T3("День","Day","Mchana"),EVE=T3("Вечер","Evening","Jioni"),NIGHT=T3("Ночь","Night","Usiku");
-const PARTS=[{t:MORN},{t:DAY},{t:EVE},{t:NIGHT}];
-const part=(q,pic,a)=>({kind:"choice",q,pic,opts:PARTS,a});
-const Q_WHEN=T3("Когда это бывает?","When does this happen?","Hii hutokea lini?");
-const Q_PART=T3("Какая это часть дня?","Which part of the day is this?","Hii ni sehemu gani ya siku?");
-const pair=(q,a,b,ans)=>({kind:"choice",q,opts:[{pic:a},{pic:b}],a:ans});
-const order=(q,items)=>({kind:"order",q,items:items.map(p=>({pic:p}))});
-const Q_ORDER=T3("Расставь по порядку. Что было сначала, что потом?","Put them in order. What came first, what came next?","Panga kwa mpangilio. Nini kilitangulia, nini kilifuata?");
-const Q_EARLY=T3("Что было раньше?","What happened earlier?","Nini kilitokea mapema zaidi?");
-const dur=(q,e1,e2,ans)=>({kind:"choice",q,opts:[{pic:{emoji:e1[0],cap:e1[1]}},{pic:{emoji:e2[0],cap:e2[1]}}],a:ans});
-const Q_HOW=T3("Сколько это длится: секунду, минуту или час?","How long does this take: a second, a minute or an hour?","Hii inachukua muda gani: sekunde, dakika au saa?");
-const HOW=(emo,a)=>({kind:"choice",q:Q_HOW,pic:{emoji:emo},opts:[{t:T3("Секунду","A second","Sekunde")},{t:T3("Минуту","A minute","Dakika")},{t:T3("Час","An hour","Saa")}],a});
-const FAST=T3("Что быстрее?","Which is faster?","Ipi ni haraka zaidi?");
-const AFTER=(w,a)=>({kind:"choice",q:w,opts:PARTS,a});
-const C={blink:T3("моргнуть","blink","kupepesa macho"),wash:T3("помыть руки","wash hands","kunawa mikono"),lesson:T3("школьный урок","school lesson","kipindi cha shule"),
-  cartoon:T3("мультфильм","cartoon","katuni"),sneeze:T3("чихнуть","sneeze","kupiga chafya"),shoes:T3("надеть кроссовки","put on sneakers","kuvaa viatu"),
-  clap:T3("хлопнуть","clap","kupiga kofi"),teeth:T3("почистить зубы","brush teeth","kupiga mswaki")};
-
-/* --- покрути сам --- */
+const ALL=[1,2,3,4,5,6,7,8,9,10,11,12],MAIN=[12,3,6,9];
+const AT=(h,m)=>({ha:(h%12)*30+m*.5,ma:m*6});          /* время h:m */
+const ANG=(hn,mn)=>({ha:(hn%12)*30,ma:(mn%12)*30});     /* стрелки на цифры hn и mn */
+const C=(o={})=>({nums:ALL,hands:{h:true,m:true},...o});
+const P=o=>({clock:C(o)});
+const ST=(text,pic)=>({text,pic});
 const lang=()=>Clock.setup().main||"ru";
 const pick=o=>o[lang()]||o.ru;
-function freeSun(host){
-  const box=el("div",{className:"skybox big"}),lab=el("div",{className:"partlabel"});
-  const sl=el("input",{type:"range",min:0,max:100,value:6,className:"slider","aria-label":"sun"});
-  const NM=[MORN,DAY,EVE,NIGHT];
-  const up=()=>{const h=5+sl.value*.24;box.innerHTML=skySVG(h);lab.textContent=pick(NM[partOfDay(h)])};
-  sl.oninput=up;up();host.append(box,lab,sl);
-}
-const HRS=T3("Часов в сутках","Hours in a day","Saa katika siku");
-function freeDay(host){
-  const box=el("div",{className:"skybox big"}),cnt=el("div",{className:"partlabel"});
-  host.append(box,cnt);
-  let t=0;const P=14000,step=()=>{t=(t+60)%P;const f=t/P;box.innerHTML=skySVG(5+f*24);cnt.textContent=pick(HRS)+": "+Math.floor(f*24)+" / 24"};
-  step();if(!still)timers.push(setInterval(step,60));else cnt.textContent=pick(HRS)+": 24 / 24";
-}
-const TS={clap:T3("Хлоп! Это одна секунда.","Clap! That is one second.","Kofi! Hiyo ni sekunde moja."),
-  min:T3("Минута — это 60 секунд. Подожди и посмотри.","A minute is 60 seconds. Wait and watch.","Dakika ni sekunde 60. Subiri uone."),
-  hour:T3("Час — это 60 минут. Каждая точка — одна минута.","An hour is 60 minutes. Each dot is one minute.","Saa ni dakika 60. Kila nukta ni dakika moja.")};
-function freeTime(host){
-  const stage=el("div",{className:"timestage"});
-  const C0=2*Math.PI*44;
-  const ring=()=>el("div",{className:"ringbox",innerHTML:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#e6dcc6" stroke-width="8"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="#f7866b" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C0}" stroke-dashoffset="${C0}" transform="rotate(-90 50 50)"/></svg><b class="rn"></b>`});
-  let run=null;
-  const stop=()=>{if(run){clearInterval(run);run=null}stage.replaceChildren()};
-  const go=kind=>{
-    stop();
-    if(kind==="s"){const t=pick(TS.clap);stage.append(el("div",{className:"emo huge pop",textContent:"👏"}),el("p",{className:"big",textContent:t}));speak(t)}
-    else if(kind==="m"){
-      const r=ring(),rg=r.querySelector(".rg"),rn=r.querySelector(".rn");
-      stage.append(r,el("p",{className:"big",textContent:pick(TS.min)}));
-      const t0=Date.now(),f=()=>{const s=Math.min(60,(Date.now()-t0)/1000);rg.style.strokeDashoffset=C0*(1-s/60);rn.textContent=Math.floor(s);if(s>=60){clearInterval(run);run=null;rn.textContent="60 ✓"}};
-      run=setInterval(f,100);timers.push(run);f();
-    }else{
-      const g=el("div",{className:"dots60"},...Array.from({length:60},()=>el("i")));
-      stage.append(g,el("p",{className:"big",textContent:pick(TS.hour)}));
-      let k=0;run=setInterval(()=>{if(k<60)g.children[k++].classList.add("on");else{clearInterval(run);run=null}},90);timers.push(run);
-    }
-  };
-  const row=el("div",{className:"row3"},...[["s",T3("Секунда","Second","Sekunde")],["m",T3("Минута","Minute","Dakika")],["h",T3("Час","Hour","Saa")]].map(([k,t])=>{const b=el("button",{type:"button",className:"opt",textContent:pick(t)});b.onclick=()=>go(k);return b}));
-  host.append(row,stage);
-}
-const thumb=p=>{const w=el("figure",{className:"pic sm"});w.append(el("img",{src:p.img,alt:""}));return w};
-function freeStory(host){
-  const names=["wake","wash","breakfast","school","lunch","play","dinner","sleep"];
-  const strip=el("div",{className:"strip"}),pal=el("div",{className:"palette"}),
-    hint=el("p",{className:"center",textContent:pick(T3("Нажимай на картинки внизу. Они выстроятся в твою историю дня.","Tap the pictures below. They line up into the story of your day.","Bonyeza picha zilizo chini. Zitapangwa kuwa hadithi ya siku yako."))});
-  const upd=()=>{hint.hidden=strip.children.length>0};
-  names.forEach(n=>{const b=el("button",{type:"button",className:"opt sm"},thumb(D(n)));
-    b.onclick=()=>{const c=el("button",{type:"button",className:"opt sm placed"},thumb(D(n)));c.onclick=()=>{c.remove();upd()};strip.append(c);upd()};pal.append(b)});
-  host.append(strip,hint,pal);
-}
+const numOf=a=>Math.round(a/30)%12||12;
+const near=(a,n)=>Math.abs(dAng(a,n*30))<13;
 
-const ST=(text,p)=>({text,pic:p});
+/* ---- формы заданий ---- */
+const tap=(q,clock,target)=>({kind:"tap",q,clock:C(clock),target});
+const set=(q,clock,move,target)=>({kind:"set",q,clock:C(clock),move,target});
+const drop=(q,clock,dropN)=>({kind:"drop",q,clock:C({...clock,nums:(clock.nums||ALL).filter(n=>!dropN.includes(n))}),drop:dropN});
+const ch=(q,pic,opts,a)=>({kind:"choice",q,pic,opts:opts.map(t=>({t:String(t)})),a});
+const chT=(q,pic,opts,a)=>({kind:"choice",q,pic,opts:opts.map(t=>({t})),a});
+
+/* ---- тексты, которые повторяются ---- */
+const Q={
+ face:T3("Нажми на циферблат.","Tap the clock face.","Gusa uso wa saa."),
+ centre:T3("Нажми на центр часов.","Tap the centre of the clock.","Gusa katikati ya saa."),
+ num:n=>T3(`Нажми на цифру ${n}.`,`Tap the number ${n}.`,`Gusa namba ${n}.`),
+ hourH:T3("Нажми на маленькую стрелку.","Tap the small hand.","Gusa akrabu fupi."),
+ minH:T3("Нажми на большую стрелку.","Tap the big hand.","Gusa akrabu ndefu."),
+ secH:T3("Нажми на секундную стрелку.","Tap the second hand.","Gusa akrabu ya sekunde."),
+ showsH:T3("Нажми на ту стрелку, которая показывает часы.","Tap the hand that shows the hours.","Gusa akrabu inayoonyesha saa."),
+ showsM:T3("Нажми на ту стрелку, которая показывает минуты.","Tap the hand that shows the minutes.","Gusa akrabu inayoonyesha dakika."),
+ skip:T3("Нажми на ту стрелку, которую мы не считаем.","Tap the hand we do not need for telling the time.","Gusa akrabu ambayo hatuihitaji kusoma saa."),
+ setAny:n=>T3(`Поставь стрелку на цифру ${n}.`,`Move the hand to the number ${n}.`,`Weka akrabu kwenye namba ${n}.`),
+ setH:n=>T3(`Поставь маленькую стрелку на цифру ${n}.`,`Move the small hand to ${n}.`,`Weka akrabu fupi kwenye namba ${n}.`),
+ setM:n=>T3(`Поставь большую стрелку на цифру ${n}.`,`Move the big hand to ${n}.`,`Weka akrabu ndefu kwenye namba ${n}.`),
+ drop:T3("Перетащи цифры на их места.","Drag the numbers to their places.","Buruta namba hadi mahali pake."),
+ pointH:T3("На какую цифру показывает маленькая стрелка?","Which number is the small hand pointing at?","Akrabu fupi inaelekeza namba gani?"),
+ pointM:T3("На какую цифру показывает большая стрелка?","Which number is the big hand pointing at?","Akrabu ndefu inaelekeza namba gani?"),
+ dir:T3("Куда идёт стрелка?","Which way is the hand going?","Akrabu inaelekea upande gani?"),
+ faster:T3("Какая стрелка быстрее?","Which hand is faster?","Akrabu ipi ni ya haraka zaidi?"),
+ whoH:T3("Какая стрелка показывает часы?","Which hand shows the hours?","Akrabu ipi inaonyesha saa?"),
+ whoM:T3("Какая стрелка показывает минуты?","Which hand shows the minutes?","Akrabu ipi inaonyesha dakika?"),
+ at:n=>T3(`Какая стрелка показывает на цифру ${n}?`,`Which hand points at ${n}?`,`Akrabu ipi inaelekeza namba ${n}?`)};
+const SMALLBIG=[T3("Маленькая","The small one","Fupi"),T3("Большая","The big one","Ndefu")];
+const CW=T3("По часовой стрелке","Clockwise","Kwa mwelekeo wa saa"),CCW=T3("Против часовой стрелки","Counterclockwise","Kinyume cha mwelekeo wa saa");
+const dirEx=(dir,ans,t)=>chT(Q.dir,{clock:C({hands:{m:true},ma:t,spin:{hand:"minute",dir,period:7000}})},[CW,CCW],ans);
+
+/* ---- «покрути сам» ---- */
+function freeClock(host,o){
+  const c=makeClock({nums:ALL,hands:{h:true,m:true},ticks:false,...o.clock}),lab=el("div",{className:"partlabel",textContent:"\u00a0"});
+  host.append(c.el,lab);
+  const up=cc=>{o.change&&o.change(cc,lab)};
+  c.drag({hands:o.move,snap:o.snap||{},coupled:o.coupled,onChange:up,onEnd:cc=>{o.end&&o.end(cc,lab)}});
+  up(c);return c;
+}
+const sayN=n=>Lessons.speak(String(n));
+const F={
+ spin:host=>freeClock(host,{clock:{hands:{m:true},ma:180},move:["minute"],change:(c,lab)=>{
+   let hit=null;ALL.forEach(n=>{if(near(c.ma,n))hit=n});c.hl(hit?["n"+hit]:[]);lab.textContent=hit?String(hit):"\u00a0"}}),
+ main:host=>freeClock(host,{clock:{nums:MAIN,hands:{m:true}},move:["minute"],snap:{minute:90},change:(c,lab)=>{lab.textContent=String(numOf(c.ma))},end:c=>sayN(numOf(c.ma))}),
+ all:host=>freeClock(host,{clock:{hands:{m:true}},move:["minute"],snap:{minute:30},change:(c,lab)=>{lab.textContent=String(numOf(c.ma))},end:c=>sayN(numOf(c.ma))}),
+ hour:host=>freeClock(host,{clock:{ha:90,ma:0},move:["hour"],snap:{hour:30},change:(c,lab)=>{lab.textContent=String(numOf(c.ha))},end:c=>sayN(numOf(c.ha))}),
+ minute:host=>freeClock(host,{clock:{ha:90,ma:0},move:["minute"],coupled:true}),
+ both:host=>freeClock(host,{clock:{ha:90,ma:0},move:["minute"],coupled:true,change:(c,lab)=>{
+   lab.textContent=pick(T3("маленькая ","small ","fupi "))+numOf(c.ha)+pick(T3(" · большая "," · big "," · ndefu "))+numOf(c.ma)}}),
+ secs:host=>freeClock(host,{clock:{hands:{h:true,m:true,s:true},ha:90,ma:0,spin:{hand:"second",period:60000}},move:["minute"],coupled:true})
+};
+
 window.THEME_DATA[1]={lessons:[
-{id:"1.1",title:T3("Части дня","Parts of the day","Sehemu za siku"),
- freeHint:T3("Двигай солнце по небу и смотри, как меняется день.","Move the sun across the sky and watch the day change.","Sogeza jua angani uone siku inavyobadilika."),free:freeSun,
+/* 1.1 */
+{id:"1.1",title:T3("Что такое циферблат","The clock face","Uso wa saa"),
+ freeHint:T3("Крути стрелку. Цифры подсвечиваются, когда стрелка их проходит.","Turn the hand. The numbers light up as it passes them.","Zungusha akrabu. Namba zinawaka akrabu inapopita."),free:F.spin,
  intro:[
-  ST(T3("Каждый день у нас бывает утро, день, вечер и ночь.","Every day has a morning, a day, an evening and a night.","Kila siku kuna asubuhi, mchana, jioni na usiku."),[sk(SKYH.m,MORN),sk(SKYH.d,DAY),sk(SKYH.e,EVE),sk(SKYH.n,NIGHT)]),
-  ST(T3("Утро. Солнце встаёт. Мы просыпаемся, чистим зубы, завтракаем и идём в школу.","Morning. The sun rises. We wake up, brush our teeth, eat breakfast and go to school.","Asubuhi. Jua linachomoza. Tunaamka, tunapiga mswaki, tunakula kifungua kinywa na kwenda shuleni."),[D("wake"),D("wash"),D("breakfast"),D("school")]),
-  ST(T3("День. Солнце высоко. Мы обедаем и играем.","Day. The sun is high. We eat lunch and play.","Mchana. Jua liko juu. Tunakula chakula cha mchana na kucheza."),[D("lunch"),D("play")]),
-  ST(T3("Вечер. Солнце садится. Мы ужинаем.","Evening. The sun goes down. We eat dinner.","Jioni. Jua linazama. Tunakula chakula cha jioni."),[D("dinner"),sk(SKYH.e)]),
-  ST(T3("Ночь. Темно. Мы спим.","Night. It is dark. We sleep.","Usiku. Kuna giza. Tunalala."),[D("sleep"),sk(SKYH.n)])],
- ex:[part(Q_WHEN,D("wake"),0),part(Q_WHEN,D("breakfast"),0),part(Q_WHEN,D("play"),1),part(Q_WHEN,D("lunch"),1),part(Q_WHEN,D("dinner"),2),
-     part(Q_WHEN,D("sleep"),3),part(Q_PART,sk(0.5),3),part(Q_PART,sk(12.5),1),part(Q_PART,sk(18.8),2),part(Q_WHEN,D("school"),0)]},
-
-{id:"1.2",title:T3("Сутки","A whole day","Siku nzima"),
- freeHint:T3("Солнце идёт по кругу. Смотри, как набираются часы.","The sun goes around. Watch the hours add up.","Jua linazunguka. Tazama saa zinavyoongezeka."),free:freeDay,
+  ST(T3("Это часы. Круглое лицо часов называется циферблат.","This is a clock. The round face of a clock is called the clock face.","Hii ni saa. Uso wa mviringo wa saa unaitwa uso wa saa."),P({hands:{m:true},ma:0,hl:["face"]})),
+  ST(T3("Вверху всегда цифра 12.","At the top there is always the number 12.","Juu kila mara kuna namba 12."),P({hands:{m:true},hl:["n12"]})),
+  ST(T3("Стрелки ходят по кругу так же, как идут цифры: от 12 вправо к 1, 2, 3.","The hands go around the same way the numbers go: from 12 to the right, to 1, 2, 3.","Akrabu zinazunguka kama namba zinavyofuatana: kutoka 12 kwenda kulia, kwa 1, 2, 3."),P({hands:{m:true},spin:{hand:"minute",dir:1,period:9000}})),
+  ST(T3("Такое движение называется «по часовой стрелке».","This direction is called “clockwise”.","Mwelekeo huu unaitwa «kwa mwelekeo wa saa»."),P({hands:{m:true},spin:{hand:"minute",dir:1,period:9000}}))],
+ ex:[tap(Q.face,{hands:{m:true},ma:120},"face"),tap(Q.num(12),{hands:{m:true},ma:120},"n12"),tap(Q.centre,{hands:{m:true},ma:120},"center"),
+     dirEx(1,0,0),dirEx(-1,1,90),dirEx(-1,1,200),dirEx(1,0,300),
+     set(Q.setAny(12),{hands:{m:true},ma:180},"minute",12),set(Q.setAny(3),{hands:{m:true},ma:0},"minute",3),set(Q.setAny(6),{hands:{m:true},ma:270},"minute",6)]},
+/* 1.2 */
+{id:"1.2",title:T3("Четыре главные цифры","The four main numbers","Namba nne kuu"),
+ freeHint:T3("Крути стрелку. Она останавливается на главных цифрах и называет их.","Turn the hand. It stops on the main numbers and says them.","Zungusha akrabu. Inasimama kwenye namba kuu na kuzitaja."),free:F.main,
  intro:[
-  ST(T3("Утро, день, вечер и ночь вместе называются сутки.","Morning, day, evening and night together make one whole day.","Asubuhi, mchana, jioni na usiku kwa pamoja ni siku nzima."),[sk(SKYH.m),sk(SKYH.d),sk(SKYH.e),sk(SKYH.n)]),
-  ST(T3("Солнце делает один круг, и проходят одни сутки.","The sun goes around once, and one day passes.","Jua linazunguka mara moja, na siku moja inapita."),{fn:()=>{const b=el("div",{className:"skybox"});let t=0;const f=()=>{t=(t+80)%9000;b.innerHTML=skySVG(5+t/9000*24)};f();if(!still)timers.push(setInterval(f,80));return b}}),
-  ST(T3("В сутках 24 часа.","A day has 24 hours.","Siku ina saa 24."),{big:"24"}),
-  ST(T3("Часы нужны, чтобы мерить время. Как линейка мерит длину.","Clocks measure time, like a ruler measures length.","Saa hupima muda, kama rula inavyopima urefu."),[{emoji:"📏"},{fn:()=>cartoonClock("spin")}])],
- ex:[order(Q_ORDER,[sk(SKYH.m),sk(SKYH.d),sk(SKYH.e),sk(SKYH.n)]),
-     order(Q_ORDER,[D("wake"),D("school"),D("dinner"),D("sleep")]),
-     order(Q_ORDER,[D("breakfast"),D("lunch"),D("dinner")]),
-     order(Q_ORDER,[D("breakfast"),D("play"),D("sleep")]),
-     {kind:"choice",q:T3("Что было раньше: обед или ужин?","What was earlier: lunch or dinner?","Kipi kilitangulia: chakula cha mchana au cha jioni?"),opts:[{pic:D("dinner")},{pic:D("lunch")}],a:1},
-     {kind:"choice",q:T3("Что было раньше: проснулся или пообедал?","What was earlier: waking up or lunch?","Kipi kilitangulia: kuamka au chakula cha mchana?"),opts:[{pic:D("wake")},{pic:D("lunch")}],a:0},
-     {kind:"choice",q:T3("Что было раньше: сон или игра на улице?","What was earlier: sleeping or playing outside?","Kipi kilitangulia: kulala au kucheza nje?"),opts:[{pic:D("sleep")},{pic:D("play")}],a:1},
-     AFTER(T3("Что будет после ночи?","What comes after the night?","Nini kinakuja baada ya usiku?"),0),
-     AFTER(T3("Что будет после утра?","What comes after the morning?","Nini kinakuja baada ya asubuhi?"),1),
-     AFTER(T3("Что будет после дня?","What comes after the day?","Nini kinakuja baada ya mchana?"),2)]},
-
-{id:"1.3",title:T3("Секунда, минута, час","Second, minute, hour","Sekunde, dakika, saa"),
- freeHint:T3("Нажми на кнопку и посмотри, сколько это длится.","Press a button and see how long it lasts.","Bonyeza kitufe uone inachukua muda gani."),free:freeTime,
+  ST(T3("Сверху 12, как шапка.","At the top is 12, like a hat.","Juu kuna 12, kama kofia."),P({nums:[12],hands:{},hl:["n12"]})),
+  ST(T3("Справа 3.","On the right is 3.","Kulia kuna 3."),P({nums:[12,3],hands:{},hl:["n3"]})),
+  ST(T3("Снизу 6.","At the bottom is 6.","Chini kuna 6."),P({nums:[12,3,6],hands:{},hl:["n6"]})),
+  ST(T3("Слева 9.","On the left is 9.","Kushoto kuna 9."),P({nums:MAIN,hands:{},hl:["n9"]})),
+  ST(T3("12, 3, 6, 9. Каждая следующая больше на три.","12, 3, 6, 9. Each next number is three more.","12, 3, 6, 9. Kila namba inayofuata ni tatu zaidi."),P({nums:MAIN,hands:{},hl:["n12","n3","n6","n9"]}))],
+ ex:[tap(Q.num(3),{nums:MAIN,hands:{}},"n3"),tap(Q.num(9),{nums:MAIN,hands:{}},"n9"),tap(Q.num(6),{nums:MAIN,hands:{}},"n6"),tap(Q.num(12),{nums:MAIN,hands:{}},"n12"),
+     drop(Q.drop,{nums:MAIN,hands:{}},[12,6]),drop(Q.drop,{nums:MAIN,hands:{}},[3,9]),drop(Q.drop,{nums:MAIN,hands:{}},[12,3]),
+     ch(T3("Что стоит внизу?","What is at the bottom?","Chini kuna nini?"),P({nums:[],hands:{}}),[3,6,9],1),
+     ch(T3("Что стоит слева?","What is on the left?","Kushoto kuna nini?"),P({nums:[],hands:{}}),[9,12,6],0),
+     ch(T3("Что стоит справа?","What is on the right?","Kulia kuna nini?"),P({nums:[],hands:{}}),[6,12,3],2)]},
+/* 1.3 */
+{id:"1.3",title:T3("Все цифры от 1 до 12","All the numbers from 1 to 12","Namba zote kutoka 1 hadi 12"),
+ freeHint:T3("Крути стрелку по кругу. Она называет каждую цифру.","Turn the hand around. It says every number.","Zungusha akrabu. Inataja kila namba."),free:F.all,
  intro:[
-  ST(T3("Время можно мерить. Самое короткое — секунда. Секунда — это один хлопок в ладоши.","Time can be measured. The shortest is a second. A second is one clap.","Muda unaweza kupimwa. Mfupi zaidi ni sekunde. Sekunde ni kupiga kofi mara moja."),{emoji:"👏"}),
-  ST(T3("Минута — это 60 секунд. За минуту можно почистить зубы.","A minute is 60 seconds. In a minute you can brush your teeth.","Dakika ni sekunde 60. Kwa dakika moja unaweza kupiga mswaki."),[D("wash"),{big:"60"}]),
-  ST(T3("Час — это 60 минут. За час можно посмотреть серию мультфильма.","An hour is 60 minutes. In an hour you can watch an episode of a cartoon.","Saa ni dakika 60. Kwa saa moja unaweza kutazama kipindi cha katuni."),{emoji:"📺"}),
-  ST(T3("Секунда короткая. Минута длиннее. Час самый долгий.","A second is short. A minute is longer. An hour is the longest.","Sekunde ni fupi. Dakika ni ndefu zaidi. Saa ndiyo ndefu kuliko zote."),{fn:()=>el("div",{className:"bars"},el("i",{style:"width:12%"}),el("i",{style:"width:45%"}),el("i",{style:"width:100%"}))})],
- ex:[dur(FAST,["👁️",C.blink],["🧼",C.wash],0),dur(FAST,["🧼",C.wash],["📚",C.lesson],0),dur(FAST,["📺",C.cartoon],["🤧",C.sneeze],1),
-     dur(FAST,["👟",C.shoes],["👏",C.clap],1),dur(FAST,["🦷",C.teeth],["👁️",C.blink],1),
-     HOW("👏",0),HOW("👟",1),HOW("📺",2),HOW("🤧",0),HOW("📚",2)]},
-
-{id:"1.4",title:T3("Раньше и позже","Earlier and later","Mapema na baadaye"),
- freeHint:T3("Выстрой свой день из картинок в любом порядке.","Build your own day from the pictures, in any order.","Tengeneza siku yako kwa picha, kwa mpangilio wowote."),free:freeStory,
+  ST(T3("Между главными цифрами появляются остальные.","Between the main numbers the others appear.","Kati ya namba kuu, nyingine zinaonekana."),P({nums:MAIN,hands:{}})),
+  ST(T3("Сначала 1 и 2.","First 1 and 2.","Kwanza 1 na 2."),P({nums:[12,1,2,3,6,9],hands:{},hl:["n1","n2"]})),
+  ST(T3("Потом 4 и 5.","Then 4 and 5.","Kisha 4 na 5."),P({nums:[12,1,2,3,4,5,6,9],hands:{},hl:["n4","n5"]})),
+  ST(T3("Потом 7 и 8.","Then 7 and 8.","Kisha 7 na 8."),P({nums:[12,1,2,3,4,5,6,7,8,9],hands:{},hl:["n7","n8"]})),
+  ST(T3("И 10 и 11.","And 10 and 11.","Na 10 na 11."),P({hands:{},hl:["n10","n11"]})),
+  ST(T3("Всего двенадцать цифр. Посчитаем по кругу вместе.","There are twelve numbers in all. Let us count around the circle together.","Kwa jumla kuna namba kumi na mbili. Tuhesabu pamoja kuzunguka."),P({hands:{m:true},spin:{hand:"minute",dir:1,period:12000}}))],
+ ex:[drop(Q.drop,{hands:{}},[1,2]),drop(Q.drop,{hands:{}},[4,5]),drop(Q.drop,{hands:{}},[7,8]),drop(Q.drop,{hands:{}},[10,11]),
+     tap(Q.num(7),{hands:{}},"n7"),tap(Q.num(10),{hands:{}},"n10"),tap(Q.num(5),{hands:{}},"n5"),
+     ch(T3("Какая цифра идёт после 9?","Which number comes after 9?","Namba gani inakuja baada ya 9?"),P({hands:{}}),[8,10,11],1),
+     ch(T3("Какая цифра идёт перед 12?","Which number comes before 12?","Namba gani inakuja kabla ya 12?"),P({hands:{}}),[11,1,10],0),
+     ch(T3("Какая цифра стоит между 4 и 6?","Which number is between 4 and 6?","Namba gani iko kati ya 4 na 6?"),P({hands:{}}),[3,5,7],1)]},
+/* 1.4 */
+{id:"1.4",title:T3("Маленькая стрелка: часы","The small hand: hours","Akrabu fupi: saa"),
+ freeHint:T3("Двигай маленькую стрелку. Она показывает час.","Move the small hand. It shows the hour.","Sogeza akrabu fupi. Inaonyesha saa."),free:F.hour,
  intro:[
-  ST(T3("То, что было до, случилось раньше. То, что после, случилось позже.","What happened before is earlier. What happened after is later.","Kilichotokea kwanza kilitokea mapema. Kilichotokea baada yake kilitokea baadaye."),[O("seed1"),O("seed2"),O("seed3")]),
-  ST(T3("Сначала ты проснулся. Потом позавтракал. Завтрак позже, чем пробуждение.","First you woke up. Then you ate breakfast. Breakfast was later than waking up.","Kwanza uliamka. Kisha ukala kifungua kinywa. Kifungua kinywa kilikuja baada ya kuamka."),[D("wake"),D("breakfast")]),
-  ST(T3("Скоро мы научимся говорить, во сколько что случилось.","Soon we will learn to say at what time things happened.","Hivi karibuni tutajifunza kusema kila kitu kilitokea saa ngapi."),{fn:()=>cartoonClock("spin")})],
- ex:[order(Q_ORDER,[O("seed1"),O("seed2"),O("seed3")]),order(T3("Наливаем воду. Расставь по порядку.","We are pouring water. Put them in order.","Tunamimina maji. Panga kwa mpangilio."),[O("glass1"),O("glass2"),O("glass3")]),
-     order(Q_ORDER,[D("wake"),D("breakfast"),D("school")]),order(Q_ORDER,[D("lunch"),D("dinner"),D("sleep")]),order(Q_ORDER,[O("seed1"),O("seed3")]),
-     pair(Q_EARLY,O("seed3"),O("seed1"),1),pair(Q_EARLY,D("school"),D("dinner"),0),pair(Q_EARLY,D("play"),D("breakfast"),1),
-     pair(T3("Наливали воду. Что было раньше?","We poured water. What happened earlier?","Tulimimina maji. Kipi kilitangulia?"),O("glass3"),O("glass1"),1),pair(Q_EARLY,D("lunch"),D("sleep"),0)]}
+  ST(T3("У часов две главные стрелки: маленькая и большая.","A clock has two main hands: a small one and a big one.","Saa ina akrabu mbili kuu: fupi na ndefu."),P({...AT(4,0)})),
+  ST(T3("Маленькая стрелка короткая и толстая. Она показывает часы.","The small hand is short and thick. It shows the hours.","Akrabu fupi ni fupi na nene. Inaonyesha saa."),P({...AT(4,0),hl:["hour"]})),
+  ST(T3("Она ходит медленно, как улитка. Чтобы пройти один круг, ей нужно 12 часов.","It moves slowly, like a snail. One full circle takes it 12 hours.","Inatembea polepole, kama konokono. Mzunguko mmoja unachukua saa 12."),P({...AT(4,0),hl:["hour"],spin:{hand:"hour",period:12000}})),
+  ST(T3("Маленькая стрелка показывает на цифру. Это и есть час.","The small hand points at a number. That number is the hour.","Akrabu fupi inaelekeza kwenye namba. Namba hiyo ndiyo saa."),P({...AT(4,0),hl:["hour","n4"]}))],
+ ex:[tap(Q.hourH,AT(3,0),"hour"),tap(Q.hourH,AT(7,0),"hour"),tap(Q.hourH,AT(10,0),"hour"),
+     ch(Q.pointH,P(AT(1,0)),[1,5,12],0),ch(Q.pointH,P(AT(4,0)),[2,4,8],1),ch(Q.pointH,P(AT(9,0)),[3,9,6],1),ch(Q.pointH,P(AT(11,0)),[12,10,11],2),
+     set(Q.setH(5),AT(2,0),"hour",5),set(Q.setH(8),AT(11,0),"hour",8),set(Q.setH(2),AT(6,0),"hour",2)]},
+/* 1.5 */
+{id:"1.5",title:T3("Большая стрелка: минуты","The big hand: minutes","Akrabu ndefu: dakika"),
+ freeHint:T3("Двигай большую стрелку. Маленькая сама ползёт следом.","Move the big hand. The small hand crawls along by itself.","Sogeza akrabu ndefu. Akrabu fupi inafuata yenyewe."),free:F.minute,
+ intro:[
+  ST(T3("Большая стрелка длинная и тонкая.","The big hand is long and thin.","Akrabu ndefu ni ndefu na nyembamba."),P({...AT(3,0),hl:["minute"]})),
+  ST(T3("Она бегает намного быстрее. Пока она делает круг, маленькая сдвигается всего на одну цифру.","It runs much faster. While it goes around once, the small hand moves only one number.","Inakimbia kwa kasi zaidi. Inapozunguka mara moja, akrabu fupi inasogea namba moja tu."),P({...AT(3,0),hl:["minute"],spin:{hand:"minute",coupled:true,period:5000}})),
+  ST(T3("Большая стрелка показывает минуты. Сколько их, мы узнаем позже. Пока запомним, где она.","The big hand shows the minutes. We will learn how many later. For now, just notice where it is.","Akrabu ndefu inaonyesha dakika. Tutajua ni ngapi baadaye. Sasa kumbuka tu mahali ilipo."),P({...AT(3,0),hl:["minute"]}))],
+ ex:[tap(Q.minH,ANG(2,6),"minute"),tap(Q.minH,ANG(9,3),"minute"),tap(Q.minH,ANG(5,9),"minute"),
+     ch(Q.pointM,P(ANG(4,12)),[12,3,6],0),ch(Q.pointM,P(ANG(8,3)),[9,3,12],1),ch(Q.pointM,P(ANG(2,9)),[6,9,3],1),ch(Q.pointM,P(ANG(11,6)),[6,12,9],0),
+     set(Q.setM(9),ANG(2,12),"minute",9),set(Q.setM(6),ANG(10,12),"minute",6),set(Q.setM(3),ANG(5,6),"minute",3)]},
+/* 1.6 */
+{id:"1.6",title:T3("Кто есть кто","Who is who","Nani ni nani"),
+ freeHint:T3("Двигай большую стрелку и смотри, куда показывает каждая.","Move the big hand and see where each hand points.","Sogeza akrabu ndefu uone kila akrabu inaelekea wapi."),free:F.both,
+ intro:[
+  ST(T3("Маленькая стрелка медленная. Она показывает часы.","The small hand is slow. It shows the hours.","Akrabu fupi ni ya polepole. Inaonyesha saa."),P({...AT(5,0),hl:["hour"]})),
+  ST(T3("Большая стрелка быстрая. Она показывает минуты.","The big hand is fast. It shows the minutes.","Akrabu ndefu ni ya haraka. Inaonyesha dakika."),P({...AT(5,0),hl:["minute"]})),
+  ST(T3("Маленькая ходит не спеша, часы показывает. Большая бегает, минутки считает.","The small one walks slowly and shows the hours. The big one runs and counts the minutes.","Fupi inatembea polepole na kuonyesha saa. Ndefu inakimbia na kuhesabu dakika."),P({...AT(5,0),hl:["hour","minute"]}))],
+ ex:[tap(Q.showsH,ANG(3,9),"hour"),tap(Q.showsM,ANG(7,12),"minute"),tap(Q.showsH,ANG(10,6),"hour"),tap(Q.showsM,ANG(2,3),"minute"),
+     chT(Q.faster,null,SMALLBIG,1),chT(Q.whoM,P(ANG(8,12)),SMALLBIG,1),chT(Q.whoH,P(ANG(1,6)),SMALLBIG,0),
+     chT(Q.at(3),P(ANG(3,9)),SMALLBIG,0),chT(Q.at(6),P(ANG(11,6)),SMALLBIG,1),chT(Q.at(9),P(ANG(9,12)),SMALLBIG,0)]},
+/* 1.7 */
+{id:"1.7",title:T3("Секундная стрелка","The second hand","Akrabu ya sekunde"),
+ freeHint:T3("Секундная бежит сама. Ты двигаешь большую.","The second hand runs by itself. You move the big one.","Akrabu ya sekunde inakimbia yenyewe. Wewe unasogeza ndefu."),free:F.secs,
+ intro:[
+  ST(T3("Есть ещё третья стрелка, тонкая и быстрая. Она считает секунды.","There is a third hand, thin and fast. It counts the seconds.","Kuna akrabu ya tatu, nyembamba na ya haraka. Inahesabu sekunde."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["second"],spin:{hand:"second",period:6000}})),
+  ST(T3("Один её круг — одна минута. Она бежит так быстро, что мы на неё не смотрим.","One circle of it is one minute. It runs so fast that we do not watch it.","Mzunguko wake mmoja ni dakika moja. Inakimbia kwa kasi hivi kwamba hatuiangalii."),P({...AT(10,10),hands:{h:true,m:true,s:true},spin:{hand:"second",period:60000}})),
+  ST(T3("Чтобы узнать время, нам нужны только две стрелки: маленькая и большая.","To tell the time we need only two hands: the small one and the big one.","Ili kujua saa tunahitaji akrabu mbili tu: fupi na ndefu."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["hour","minute"],spin:{hand:"second",period:60000}}))],
+ ex:[tap(Q.secH,{...ANG(3,6),sa:100,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(8,12),sa:250,hands:{h:true,m:true,s:true}},"second"),
+     tap(Q.secH,{...ANG(11,3),sa:30,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(5,9),sa:190,hands:{h:true,m:true,s:true}},"second"),
+     ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[30,60,100],1),
+     ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[60,30,10],0),
+     ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[24,12,60],2),
+     tap(Q.skip,{...ANG(2,6),sa:300,hands:{h:true,m:true,s:true}},"second"),tap(Q.skip,{...ANG(9,12),sa:60,hands:{h:true,m:true,s:true}},"second"),tap(Q.skip,{...ANG(6,3),sa:220,hands:{h:true,m:true,s:true}},"second")]},
+/* 1.8 */
+{id:"1.8",title:T3("Проверка темы","Topic check","Mtihani wa mada"),
+ freeHint:T3("Свободные часы. Двигай большую стрелку и смотри.","Free clock. Move the big hand and watch.","Saa huru. Sogeza akrabu ndefu na uangalie."),free:F.both,
+ intro:[ST(T3("Покажи, что ты запомнил цифры и стрелки. Нужно 8 верных ответов из 10.","Show what you remember about the numbers and the hands. You need 8 correct answers out of 10.","Onyesha ulichokumbuka kuhusu namba na akrabu. Unahitaji majibu 8 sahihi kati ya 10."),P({...AT(4,0)}))],
+ ex:[tap(Q.hourH,ANG(7,12),"hour"),tap(Q.minH,ANG(2,9),"minute"),tap(Q.num(8),{hands:{}},"n8"),tap(Q.num(11),{hands:{}},"n11"),
+     drop(Q.drop,{hands:{}},[3,9]),drop(Q.drop,{hands:{}},[2,10]),
+     chT(Q.whoH,P(ANG(5,12)),SMALLBIG,0),ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[30,60,100],1),
+     set(Q.setH(6),AT(1,0),"hour",6),set(Q.setM(3),ANG(8,12),"minute",3)]}
 ]};
 })();

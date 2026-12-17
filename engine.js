@@ -5,15 +5,14 @@ window.THEME_DATA=window.THEME_DATA||{};
 const Lessons=(()=>{
 const PASS=8;
 const THEMES=[
- {n:1,ru:"Что такое время",en:"What is time",sw:"Muda ni nini"},
- {n:2,ru:"Часы и стрелки",en:"The clock and its hands",sw:"Saa na mikono yake"},
- {n:3,ru:"Ровно час",en:"On the hour",sw:"Saa kamili"},
- {n:4,ru:"Минуты",en:"Minutes",sw:"Dakika"},
- {n:5,ru:"Половина и четверти",en:"Half and quarters",sw:"Nusu na robo"},
- {n:6,ru:"24 часа",en:"24 hours",sw:"Saa 24",need:"24"},
- {n:7,ru:"Суахилийское время",en:"Swahili time",sw:"Saa za Kiswahili",need:"sw"},
- {n:8,ru:"Разные циферблаты",en:"Different clock faces",sw:"Nyuso tofauti za saa"},
- {n:9,ru:"Мастер",en:"Master",sw:"Bingwa"}];
+ {n:1,ru:"Часы и стрелки",en:"The clock and its hands",sw:"Saa na akrabu zake"},
+ {n:2,ru:"Ровно час",en:"On the hour",sw:"Saa kamili"},
+ {n:3,ru:"Минуты",en:"Minutes",sw:"Dakika"},
+ {n:4,ru:"Половина и четверти",en:"Half and quarters",sw:"Nusu na robo"},
+ {n:5,ru:"24 часа",en:"24 hours",sw:"Saa 24",need:"24"},
+ {n:6,ru:"Суахилийское время",en:"Swahili time",sw:"Saa za Kiswahili",need:"sw"},
+ {n:7,ru:"Разные циферблаты",en:"Different clock faces",sw:"Nyuso tofauti za saa"},
+ {n:8,ru:"Мастер",en:"Master",sw:"Bingwa"}];
 const U={
  lessons:{ru:"Уроки",en:"Lessons",sw:"Masomo"},soon:{ru:"скоро",en:"coming soon",sw:"inakuja"},
  settings:{ru:"⚙ Настройки",en:"⚙ Settings",sw:"⚙ Mipangilio"},
@@ -26,15 +25,15 @@ const U={
  of:{ru:"из",en:"out of",sw:"kati ya"},need:{ru:"Нужно верных ответов:",en:"Correct answers needed:",sw:"Majibu sahihi yanayohitajika:"},
  play:{ru:"Покрути сам ▶",en:"Play with it ▶",sw:"Cheza mwenyewe ▶"},again:{ru:"Ещё раз",en:"Try again",sw:"Jaribu tena"},
  reread:{ru:"Послушать объяснение ещё раз",en:"Hear the lesson again",sw:"Sikiliza somo tena"},toLessons:{ru:"К урокам",en:"Back to lessons",sw:"Kwenye masomo"},
- done:{ru:"Готово ▶",en:"Done ▶",sw:"Tayari ▶"},freeT:{ru:"Покрути сам",en:"Play with it",sw:"Cheza mwenyewe"},exit:{ru:"К урокам",en:"To lessons",sw:"Kwenye masomo"}};
+ ready:{ru:"Готово",en:"Done",sw:"Tayari"},done:{ru:"Готово ▶",en:"Done ▶",sw:"Tayari ▶"},freeT:{ru:"Покрути сам",en:"Play with it",sw:"Cheza mwenyewe"},exit:{ru:"К урокам",en:"To lessons",sw:"Kwenye masomo"}};
 const lang=()=>Clock.setup().main||"ru";
 const ui=o=>o[lang()]||o.en||o.ru;
 const tx=o=>o==null?"":typeof o==="string"?o:(o[lang()]||o.ru||o.en||"");
 const DATA=()=>window.THEME_DATA;
 
 /* ---- прогресс ---- */
-let prog={};try{prog=JSON.parse(localStorage.getItem("clock_progress"))||{}}catch(e){}
-const saveProg=()=>{try{localStorage.setItem("clock_progress",JSON.stringify(prog))}catch(e){}};
+let prog={};try{prog=JSON.parse(localStorage.getItem("clock_progress2"))||{}}catch(e){}
+const saveProg=()=>{try{localStorage.setItem("clock_progress2",JSON.stringify(prog))}catch(e){}};
 const done=id=>!!(prog[id]&&prog[id].done);
 
 /* ---- голос (читает вслух встроенным голосом устройства) ---- */
@@ -66,6 +65,7 @@ function pic(p,cls=""){
   else if(p.sky!=null){const d=el("div",{className:"skybox"});d.innerHTML=skySVG(p.sky);w.append(d)}
   else if(p.emoji)w.append(el("div",{className:"emo",textContent:p.emoji,"aria-hidden":"true"}));
   else if(p.big)w.append(el("div",{className:"bigtxt",textContent:p.big}));
+  else if(p.clock)w.append(makeClock(p.clock).el);
   else if(p.fn)w.append(p.fn());
   if(p.cap)w.append(el("figcaption",{textContent:tx(p.cap)}));
   return w;
@@ -150,6 +150,38 @@ function runEx(th,li,i,res){
       b.onclick=()=>{bs.forEach((x,m)=>{x.disabled=true;if(m===E.a)x.classList.add("good")});if(j!==E.a)b.classList.add("bad");fin(j===E.a)};
       return b});
     opts.append(...bs);body=opts;
+  }else if(E.kind==="tap"){
+    const c=makeClock(E.clock);let lock=false;
+    c.el.onclick=ev=>{if(lock)return;const p=ev.target.closest("[data-part]");if(!p)return;lock=true;c.hl([E.target]);fin(p.dataset.part===E.target)};
+    body=el("div",{className:"stage"},c.el);
+  }else if(E.kind==="set"){
+    const c=makeClock(E.clock),tgt=(E.target%12)*30,ok_=el("button",{type:"button",className:"go",textContent:ui(U.ready)});
+    c.drag({hands:[E.move],snap:{hour:30,minute:30}});
+    ok_.onclick=()=>{ok_.hidden=true;c.el.classList.remove("grab");const cur=E.move==="minute"?c.ma:c.ha,ok=Math.abs(dAng(cur,tgt))<8;
+      if(E.move==="minute")c.set(null,tgt);else c.set(tgt);c.hl([E.move==="minute"?"minute":"hour"]);fin(ok)};
+    body=el("div",{className:"stage"},c.el,ok_);
+  }else if(E.kind==="drop"){
+    const c=makeClock({...E.clock,slots:E.drop});let sel=null,bad=false,left=E.drop.length;
+    const stage=el("div",{className:"stage"},c.el),tray=el("div",{className:"tray"});
+    const place=(tok,n)=>{
+      if(tok.n===n){c.fill(n);tok.b.hidden=true;sel=null;if(--left===0)fin(!bad)}
+      else{bad=true;tok.b.classList.remove("shake");void tok.b.offsetWidth;tok.b.classList.add("shake");tok.b.classList.remove("sel");sel=null}};
+    const toks=shuffle(E.drop).map(n=>{
+      const b=el("button",{type:"button",className:"opt tok",textContent:String(n)}),tok={n,b};
+      b.addEventListener("pointerdown",ev=>{
+        ev.preventDefault();const x0=ev.clientX,y0=ev.clientY;let g=null;
+        try{b.setPointerCapture(ev.pointerId)}catch(x){}
+        const mv=m=>{if(!g&&Math.hypot(m.clientX-x0,m.clientY-y0)>8){g=el("div",{className:"ghost",textContent:String(n)});document.body.append(g)}
+          if(g){g.style.left=m.clientX+"px";g.style.top=m.clientY+"px"}};
+        const up=m=>{b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);
+          if(g){g.remove();const t=document.elementFromPoint(m.clientX,m.clientY),s=t&&t.closest&&t.closest("[data-slot]");if(s&&!s.classList.contains("filled"))place(tok,+s.dataset.slot)}
+          else{if(sel&&sel!==tok)sel.b.classList.remove("sel");sel=sel===tok?null:tok;b.classList.toggle("sel",sel===tok)}};
+        b.addEventListener("pointermove",mv);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
+      });
+      return b});
+    toks.forEach(b=>tray.append(b));
+    c.el.addEventListener("click",ev=>{const s=ev.target.closest("[data-slot]");if(!s||!sel||s.classList.contains("filled"))return;place(sel,+s.dataset.slot)});
+    body=el("div",{},stage,tray);
   }else{
     const cnt=E.items.length;let nxt=0,bad=false;
     const slots=E.items.map((_,j)=>el("div",{className:"slot",textContent:j+1}));
@@ -193,6 +225,6 @@ function free(th,li){
   if(L.freeHint)say(tx(L.freeHint));
 }
 
-return {trail,PASS,free,runEx,intro};
+return {trail,PASS,free,runEx,intro,speak,hush,tx,ui};
 })();
 window.openTrail=Lessons.trail;
