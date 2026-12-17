@@ -77,7 +77,7 @@ window.THEME_DATA[1]={lessons:[
   ST(T3("Вверху всегда цифра 12.","At the top there is always the number 12.","Juu kila mara kuna namba 12."),P({hands:{m:true},hl:["n12"]})),
   ST(T3("Стрелки ходят по кругу так же, как идут цифры: от 12 вправо к 1, 2, 3.","The hands go around the same way the numbers go: from 12 to the right, to 1, 2, 3.","Akrabu zinazunguka kama namba zinavyofuatana: kutoka 12 kwenda kulia, kwa 1, 2, 3."),P({hands:{m:true},spin:{hand:"minute",dir:1,period:9000}})),
   ST(T3("Такое движение называется «по часовой стрелке».","This direction is called “clockwise”.","Mwelekeo huu unaitwa «kwa mwelekeo wa saa»."),P({hands:{m:true},spin:{hand:"minute",dir:1,period:9000}}))],
- ex:[tap(Q.face,{hands:{m:true},ma:120},"face"),tap(Q.num(12),{hands:{m:true},ma:120},"n12"),tap(Q.centre,{hands:{m:true},ma:120},"center"),
+ ex:[chT(T3("Как называется круглое лицо часов?","What is the round face of a clock called?","Uso wa mviringo wa saa unaitwa nini?"),{clock:C({hands:{m:true},ma:120,hl:["face"]})},[T3("Циферблат","Clock face","Uso wa saa"),T3("Стрелка","Hand","Akrabu"),T3("Цифра","Number","Namba")],0),tap(Q.num(12),{hands:{m:true},ma:120},"n12"),tap(Q.centre,{hands:{m:true},ma:120},"center"),
      dirEx(1,0,0),dirEx(-1,1,90),dirEx(-1,1,200),dirEx(1,0,300),
      set(Q.setAny(12),{hands:{m:true},ma:180},"minute",12),set(Q.setAny(3),{hands:{m:true},ma:0},"minute",3),set(Q.setAny(6),{hands:{m:true},ma:270},"minute",6)]},
 /* 1.2 */
