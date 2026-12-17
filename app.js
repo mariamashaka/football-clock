@@ -31,7 +31,7 @@ const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const 
 function btn(kids,pressed,fn,cls="choice"){
   const b=el("button",{type:"button",className:cls},...kids);
   if(pressed!==null)b.setAttribute("aria-pressed",pressed);
-  b.onclick=()=>{fn();render()};return b;
+  b.onclick=()=>{if(fn()===false)return;render()};return b;
 }
 const go=n=>{step=n;saved=false;window.scrollTo(0,0);const sc=$("screen");sc.classList.remove("enter");void sc.offsetWidth;sc.classList.add("enter")};
 const toggle=(list,v,order)=>order.filter(x=>x===v?!list.includes(v):list.includes(x));
@@ -121,7 +121,7 @@ function render(){
     out.push(nav(!!s.skin,t.start,()=>{
       saved=true;
       try{localStorage.setItem("clock_setup",JSON.stringify(s));localStorage.setItem("clock_lang",s.main);localStorage.setItem("clock_sys",s.sys[0])}catch(e){}
-      window.openTrail();
+      window.openTrail();return false;
     }));
   }
   if(step)out.push(btn([t.back],null,()=>go(step-1),"back"));
