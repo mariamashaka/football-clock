@@ -32,12 +32,18 @@ const TEAMS={
  japan:{n:T3("Япония","Japan","Japani"),k:K("#1e4fa3","#ffffff","#1e4fa3")},
  korea:{n:T3("Южная Корея","South Korea","Korea Kusini"),k:K("#cd2e3a","#161616","#cd2e3a")},
  russia:{n:T3("Россия","Russia","Urusi"),k:K("#d52b1e","#ffffff","#0039a6")},
- tanzania:{n:T3("Танзания","Tanzania","Tanzania"),k:K("#1eb53a","#00a3dd","#1eb53a")}
+ tanzania:{n:T3("Танзания","Tanzania","Tanzania"),k:K("#1eb53a","#00a3dd","#1eb53a")},
+ italy:{n:T3("Италия","Italy","Italia"),k:K("#1e56b0","#ffffff","#1e56b0")},
+ netherlands:{n:T3("Нидерланды","Netherlands","Uholanzi"),k:K("#f36c21","#ffffff","#f36c21")},
+ senegal:{n:T3("Сенегал","Senegal","Senegali"),k:K("#ffffff","#00853f","#fdef42")},
+ cameroon:{n:T3("Камерун","Cameroon","Kamerun"),k:K("#007a5e","#ce1126","#fcd116")},
+ portugal:{n:T3("Португалия","Portugal","Ureno"),k:K("#c8102e","#006600","#c8102e")},
+ mexico:{n:T3("Мексика","Mexico","Meksiko"),k:K("#006847","#ffffff","#ce1126")}
 };
 /* первый матч зависит от страны, остальные у всех одинаковые */
 const CLUB={tz:["simba","yanga"],ru:["spartak","cska"],us:["galaxy","miami"],eu:["real","barca"]};
-const FIXED={2:["kenya","uganda"],3:["brazil","argentina"],4:["england","germany"],5:["france","spain"],
- 6:["nigeria","ghana"],7:["japan","korea"],8:["russia","tanzania"]};
+const FIXED={2:["kenya","uganda"],3:["brazil","argentina"],4:["england","germany"],5:["italy","netherlands"],6:["france","spain"],
+ 7:["nigeria","ghana"],8:["senegal","cameroon"],9:["japan","korea"],10:["portugal","mexico"],11:["russia","tanzania"]};
 const pair=n=>n===1?(CLUB[Clock.setup().place]||CLUB.tz):(FIXED[n]||CLUB.tz);
 const nameOf=id=>tx(TEAMS[id].n);
 
@@ -217,7 +223,7 @@ function pick(n,then){
   const [a,b]=pair(n);const m=rec(n);
   let team=m?m.team:a,who=m?m.who:lastWho();
   const draw=()=>{
-    const pre=PRE[lang()||"ru"]||PRE.ru,t=pre[Math.min(n,8)-1]||pre[0];
+    const pre=PRE[lang()||"ru"]||PRE.ru,t=pre[n>=11?7:(n-1)%7]||pre[0];
     const A=nameOf(a),B=nameOf(b),text=t[1].replace("{A}",A).replace("{B}",B);
     const card=(id)=>{const i=man(who,"stand",id,"pv");
       const c=el("button",{type:"button",className:"fbcard"+(team===id?" sel":""),"aria-pressed":team===id},i,el("span",{textContent:nameOf(id)}));

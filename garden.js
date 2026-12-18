@@ -6,11 +6,12 @@ const T3=(ru,en,sw)=>({ru,en,sw});
 const lang=()=>Clock.setup().main||"ru";
 const L10=o=>o[lang()]||o.ru;
 const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SP={1:"daisy",2:"sunflower",3:"tulip",4:"bluebell",5:"rose",6:"poppy",7:"hibiscus",8:"orchid"};
+const SP={1:"daisy",2:"sunflower",3:"tulip",4:"bluebell",5:"pansy",6:"rose",7:"poppy",8:"hibiscus",9:"daffodil",10:"lily",11:"orchid"};
 /* названия видов во множественном числе; суахили не проверен носителем */
 const NAME={daisy:T3("ромашки","daisies","maua ya daisy"),sunflower:T3("подсолнухи","sunflowers","alizeti"),tulip:T3("тюльпаны","tulips","maua ya tulip"),
   bluebell:T3("колокольчики","bluebells","maua ya bluebell"),rose:T3("розы","roses","waridi"),poppy:T3("маки","poppies","maua ya poppy"),
-  hibiscus:T3("гибискусы","hibiscus flowers","maua ya hibiscus"),orchid:T3("орхидеи","orchids","maua ya orchid")};
+  hibiscus:T3("гибискусы","hibiscus flowers","maua ya hibiscus"),orchid:T3("орхидеи","orchids","maua ya orchid"),
+  pansy:T3("анютины глазки","pansies","maua ya pansy"),daffodil:T3("нарциссы","daffodils","maua ya daffodil"),lily:T3("лилии","lilies","maua ya lily")};
 const HUES=[355,25,205,265,320,170,140,45];
 const UI={
  head:T3("Клумба","Flowerbed","Bustani ya maua"),
@@ -63,7 +64,7 @@ const warm=(sp,hue)=>{for(let s=1;s<=5;s++)recolor(sp+"-"+s,hue,240);recolor("wi
 
 /* ---- поле: ставится наверх упражнения ---- */
 function strip(th,li,res){
-  const L=th.lessons[li],n=themeOf(L),sp=SP[Math.min(n,8)],hue=HUES[li%HUES.length];
+  const L=th.lessons[li],n=themeOf(L),sp=SP[n],hue=HUES[li%HUES.length];
   let c=res.filter(Boolean).length;
   const w=el("div",{className:"gpitch"});
   const sun=el("img",{className:"gsun",src:"assets/fl/sun.png",alt:"",draggable:false});
@@ -100,7 +101,7 @@ function strip(th,li,res){
 
 /* ---- экран начала темы ---- */
 function pick(n,then){
-  const sp=SP[Math.min(n,8)],hue=HUES[0];
+  const sp=SP[n],hue=HUES[0];
   const text=L10(UI.pre).replace("{X}",L10(NAME[sp]));
   const big=flower(sp+"-5",hue,240,"gbig");
   const go=el("button",{type:"button",className:"go",textContent:L10(UI.go)});
@@ -114,7 +115,7 @@ function pick(n,then){
 /* ---- итог ---- */
 function record(th,li,correct,total){const L=th.lessons[li];ensure(themeOf(L)).sc[L.id]=[correct,total];save()}
 function resultBits(th,li,pass,isLast){
-  const L=th.lessons[li],n=themeOf(L),sp=SP[Math.min(n,8)],m=ensure(n);
+  const L=th.lessons[li],n=themeOf(L),sp=SP[n],m=ensure(n);
   const bed=el("div",{className:"gbed"});let full=0;
   th.lessons.forEach((x,i)=>{
     const s=m.sc[x.id],c=s?s[0]:null,st=c==null?1:stageOf(c);if(c!=null&&st===5)full++;

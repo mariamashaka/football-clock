@@ -9,10 +9,13 @@ const THEMES=[
  {n:2,ru:"Ровно час",en:"On the hour",sw:"Saa kamili"},
  {n:3,ru:"Минуты",en:"Minutes",sw:"Dakika"},
  {n:4,ru:"Половина и четверти",en:"Half and quarters",sw:"Nusu na robo"},
- {n:5,ru:"24 часа",en:"24 hours",sw:"Saa 24",need:"24"},
- {n:6,ru:"Суахилийское время",en:"Swahili time",sw:"Saa za Kiswahili",need:"sw"},
- {n:7,ru:"Разные циферблаты",en:"Different clock faces",sw:"Nyuso tofauti za saa"},
- {n:8,ru:"Мастер",en:"Master",sw:"Bingwa"}];
+ {n:5,ru:"Цифровые и стрелочные часы",en:"Digital and analog clocks",sw:"Saa za dijitali na za akrabu"},
+ {n:6,ru:"24 часа",en:"24 hours",sw:"Saa 24",need:"24"},
+ {n:7,ru:"Суахилийское время",en:"Swahili time",sw:"Saa za Kiswahili",need:"sw"},
+ {n:8,ru:"Суахили ↔ европейское время",en:"Swahili ↔ European time",sw:"Saa za Kiswahili ↔ za Kizungu",need:"sw"},
+ {n:9,ru:"Три системы вместе",en:"Three systems together",sw:"Mifumo mitatu pamoja",min2:true},
+ {n:10,ru:"Разные циферблаты",en:"Different clock faces",sw:"Nyuso tofauti za saa"},
+ {n:11,ru:"Мастер",en:"Master",sw:"Bingwa"}];
 const U={
  lessons:{ru:"Уроки",en:"Lessons",sw:"Masomo"},soon:{ru:"скоро",en:"coming soon",sw:"inakuja"},
  settings:{ru:"⚙ Настройки",en:"⚙ Settings",sw:"⚙ Mipangilio"},
@@ -67,6 +70,7 @@ function pic(p,cls=""){
   else if(p.emoji)w.append(el("div",{className:"emo",textContent:p.emoji,"aria-hidden":"true"}));
   else if(p.big)w.append(el("div",{className:"bigtxt",textContent:p.big}));
   else if(p.clock)w.append(makeClock(p.clock).el);
+  else if(p.digital)w.append(el("div",{className:"lcd",textContent:p.digital}));
   else if(p.fn)w.append(p.fn());
   if(p.cap)w.append(el("figcaption",{textContent:tx(p.cap)}));
   return w;
@@ -96,10 +100,10 @@ function trail(){
   const out=[],sk=Clock.setup().skin;
   const hero=el("div",{className:"hero"},el("h1",{textContent:ui(U.lessons)}));
   out.push(hero);
-  THEMES.forEach(t=>{
-    if(t.need&&!Clock.setup().sys.includes(t.need))return;
-    const th=DATA()[t.n],prev=DATA()[t.n-1];
-    const open=th&&(t.n===1||(prev&&prev.lessons.every(l=>done(l.id))));
+  const sys=Clock.setup().sys,vis=THEMES.filter(t=>!(t.need&&!sys.includes(t.need))&&!(t.min2&&sys.length<2));
+  vis.forEach((t,vi)=>{
+    const th=DATA()[t.n],prev=vi?DATA()[vis[vi-1].n]:null;
+    const open=th&&(vi===0||(prev&&prev.lessons.every(l=>done(l.id))));
     const name=tx(t);
     if(!th||!open){out.push(el("div",{className:"theme lock"},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:th?"🔒":ui(U.soon)})));return}
     const nd=th.lessons.filter(l=>done(l.id)).length,all=nd===th.lessons.length;

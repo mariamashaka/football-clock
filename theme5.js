@@ -1,129 +1,121 @@
 "use strict";
-/* Тема 5. 24 часа. Тексты на трёх языках: ru, en, sw.
-   Суахили написан мной и ещё не проверен носителем языка. */
+/* Тема 5. Цифровые и стрелочные часы. Тексты на трёх языках: ru, en, sw.
+   Суахили написан мной и ещё не проверен носителем языка (время записано цифрами). */
 (()=>{
 const T3=(ru,en,sw)=>({ru,en,sw});
 const ALL=[1,2,3,4,5,6,7,8,9,10,11,12];
 const AT=(h,m)=>({ha:(h%12)*30+m*.5,ma:m*6});
-const C=(o={})=>({nums:ALL,hands:{h:true,m:true},mins:true,inner:true,...o});
-const P=o=>({clock:C(o)});
+const C=(o={})=>({nums:ALL,hands:{h:true,m:true},mins:true,...o});
 const ST=(text,pic)=>({text,pic});
-const lang=()=>Clock.setup().main||"ru";
-const pick=o=>o[lang()]||o.ru;
+const wrap=n=>((n-1+12)%12)+1;
 const mm=n=>String(n).padStart(2,"0");
-const f24=(h,m)=>`${mm(h)}:${mm(m)}`;
-
-/* части суток: ночь 0–6, утро 6–12, день 12–18, вечер 18–24 */
-const PART={
- night:{ru:"ночи",en:"at night",sw:"usiku",n:T3("ночь","night","usiku")},
- morning:{ru:"утра",en:"in the morning",sw:"asubuhi",n:T3("утро","morning","asubuhi")},
- day:{ru:"дня",en:"in the afternoon",sw:"mchana",n:T3("день","afternoon","mchana")},
- evening:{ru:"вечера",en:"in the evening",sw:"jioni",n:T3("вечер","evening","jioni")}};
-const h24of=(h12,part)=>part==="day"||part==="evening"?(h12===12?12:h12+12):(h12===12?0:h12);
-const pw=(h12,part)=>T3(`${h12} ${PART[part].ru}`,`${h12} ${PART[part].en}`,`saa ${h12} ${PART[part].sw}`);
+const tstr=(h,m)=>`${h}:${mm(m)}`;
+const D=(h,m,ap)=>({digital:tstr(h,m)+(ap?" "+ap:"")});
+const both=(h,m,ap)=>[{clock:C(AT(h,m))},D(h,m,ap)];
 
 /* ---- формы заданий ---- */
 const ch=(q,pic,opts,a)=>({kind:"choice",q,pic,opts:opts.map(t=>({t:String(t)})),a});
 const chT=(q,pic,opts,a)=>({kind:"choice",q,pic,opts:opts.map(t=>({t})),a});
+const place=(right,wrong,k)=>{const o=wrong.slice(0,2);o.splice(k,0,right);return o};
 const Q={
- hours:T3("Сколько часов в сутках?","How many hours are in a day?","Kuna saa ngapi katika siku moja?"),
- laps:T3("Сколько кругов делает часовая стрелка за сутки?","How many times does the hour hand go around in a day?","Akrabu ya saa huzunguka mara ngapi kwa siku moja?"),
- inner:d=>T3(`Какое число написано на внутреннем кольце рядом с цифрой ${d}?`,`Which number is written on the inner ring next to the number ${d}?`,`Ni namba gani iko kwenye mduara wa ndani karibu na namba ${d}?`),
- part:t=>T3(`Какая это часть суток: ${t}?`,`Which part of the day is ${t}?`,`Ni sehemu gani ya siku: ${t}?`),
- to24:w=>T3(`Как записать «${w.ru}» по 24-часовой системе?`,`How do we write “${w.en}” in the 24-hour system?`,`Tunaandikaje “${w.sw}” kwa mfumo wa saa 24?`),
- to12:t=>T3(`${t} — как это сказать обычными часами?`,`${t} — how do we say this on an ordinary clock?`,`${t} — tunasemaje kwa saa za kawaida?`),
- read:p=>T3(`Часы показывают время. Сейчас ${PART[p].n.ru==="ночь"?"ночь":PART[p].n.ru}. Какое время в 24-часовой системе?`,`The clock shows the time. It is ${PART[p].en}. What time is it in the 24-hour system?`,`Saa inaonyesha muda. Ni ${PART[p].sw}. Ni saa ngapi kwa mfumo wa saa 24?`),
- set:(t,p)=>T3(`Поставь ${t} (${PART[p].n.ru}). Сначала часовая, потом минутная.`,`Set ${t} (${PART[p].n.en}). First the hour hand, then the minute hand.`,`Weka ${t} (${PART[p].n.sw}). Kwanza akrabu ya saa, kisha ya dakika.`)
+ time:T3("Который час? Выбери цифровую запись.","What time is it? Choose the digital way to write it.","Ni saa ngapi? Chagua uandishi wa dijitali."),
+ hoursPart:T3("Сколько здесь часов?","How many hours are there?","Kuna saa ngapi hapa?"),
+ minsPart:T3("Сколько здесь минут?","How many minutes are there?","Kuna dakika ngapi hapa?"),
+ between:T3("Что стоит между часами и минутами?","What stands between the hours and the minutes?","Ni nini kati ya saa na dakika?"),
+ readW:t=>T3(`Как читается ${t}?`,`How do we read ${t}?`,`${t} inasomwaje?`),
+ write:T3("Как записать цифрами?","How do we write it in digits?","Tunaandikaje kwa namba?"),
+ setD:T3("Поставь стрелки так, чтобы они показывали то же время, что и цифровые часы.","Set the hands to show the same time as the digital clock.","Weka akrabu zionyeshe muda ule ule kama saa ya dijitali."),
+ same:T3("Часы показывают одно и то же время?","Do the clocks show the same time?","Saa zinaonyesha muda ule ule?"),
+ yes:T3("Да","Yes","Ndiyo"),no:T3("Нет","No","Hapana"),
+ ampm:T3("Это до полудня или после полудня?","Is this before noon or after noon?","Ni kabla ya adhuhuri au baada ya adhuhuri?"),
+ before:T3("До полудня","Before noon","Kabla ya adhuhuri"),after:T3("После полудня","After noon","Baada ya adhuhuri"),
+ am:T3("Что значит AM?","What does AM mean?","AM ina maana gani?"),pm:T3("Что значит PM?","What does PM mean?","PM ina maana gani?"),
+ wr:p=>T3(`Сейчас ${p?"после":"до"} полудня. Как записать это время цифрами?`,`It is ${p?"after":"before"} noon. How do we write this time in digits?`,`Ni ${p?"baada ya":"kabla ya"} adhuhuri. Tunaandikaje muda huu kwa namba?`)
 };
-const rot=(arr,k)=>{const o=arr.slice(1);o.splice(k,0,arr[0]);return o};
-/* прочитать время по 24-часовой системе: часы 12-часовые, часть суток известна */
-const readEx=(h12,m,part,k)=>{
-  const r=h24of(h12,part),right=f24(r,m);
-  const alt=h24of(h12,(part==="day"||part==="evening")?"morning":"evening");
-  const o=[right,f24(alt,m),f24((r+1)%24,m)].filter((x,i,a)=>a.indexOf(x)===i);
-  const opts=o.slice(1,3);opts.splice(k,0,right);
-  return ch(Q.read(part),P(AT(h12,m)),opts,k);
+/* аналоговые -> цифровая запись (ловушки: соседние часы, перепутанные часы и минуты) */
+const readEx=(h,m,k)=>{
+  const right=tstr(h,m),sw=m%5===0&&m>0?tstr(m/5,(h*5)%60):tstr(wrap(h+2),m);
+  const w=[tstr(wrap(h+1),m),tstr(h,(m+5)%60),sw,tstr(wrap(h-1),m)].filter((x,i,a)=>x!==right&&a.indexOf(x)===i);
+  return ch(Q.time,{clock:C(AT(h,m))},place(right,w,k),k);
 };
-const to24Ex=(h12,part,k)=>{
-  const r=h24of(h12,part),right=f24(r,0);
-  const alt=f24(h24of(h12,(part==="day"||part==="evening")?"morning":"evening"),0),o=[f24((r+1)%24,0),alt].filter(x=>x!==right);
-  const opts=o.slice(0,2);opts.splice(k,0,right);
-  return ch(Q.to24(pw(h12,part)),null,opts,k);
-};
-const to12Ex=(h12,part,k)=>{
-  const r=h24of(h12,part),other={night:"morning",morning:"night",day:"evening",evening:"day"}[part];
-  const h2=h12===11?10:h12+1,right=pw(h12,part),o=[pw(h12,other),pw(h2,part)];
-  const opts=o.slice();opts.splice(k,0,right);
-  return chT(Q.to12(f24(r,0)),null,opts,k);
-};
-const setBoth=(h,m,part,sh,sm)=>{const r=h24of(h,part);return {kind:"set2",q:Q.set(f24(r,m),part),clock:C(AT(sh,sm)),move:["hour","minute"],target:{h,m}}};
-const partEx=(h,k)=>{
-  const p=h<6?"night":h<12?"morning":h<18?"day":"evening",all=["night","morning","day","evening"];
-  const o=all.filter(x=>x!==p).slice(0,2);const opts=[...o.map(x=>PART[x].n)];opts.splice(k,0,PART[p].n);
-  return chT(Q.part(f24(h,0)),null,opts,k);
+/* цифровые -> поставить стрелки */
+const setD=(h,m,sh,sm)=>({kind:"set2",q:Q.setD,pic:D(h,m),clock:C(AT(sh,sm)),move:["hour","minute"],target:{h,m}});
+/* совпадают ли часы */
+const sameEx=(h,m,dh,dm,yes)=>chT(Q.same,[{clock:C(AT(h,m))},D(dh,dm)],[Q.yes,Q.no],yes?0:1);
+/* AM/PM */
+const apEx=(h,m,ap)=>chT(Q.ampm,D(h,m,ap),[Q.before,Q.after],ap==="AM"?0:1);
+const wrEx=(h,m,pm,k)=>{
+  const ap=pm?"PM":"AM",other=pm?"AM":"PM",right=`${tstr(h,m)} ${ap}`;
+  const w=[`${tstr(h,m)} ${other}`,`${tstr(h,(m+10)%60)} ${ap}`];
+  return ch(Q.wr(pm),{clock:C(AT(h,m))},place(right,w,k),k);
 };
 
-/* ---- «покрути сам» ---- */
-function freeClock(label,speakEnd){
+/* ---- «покрути сам»: стрелки и цифры вместе ---- */
+function freeClock(label){
   return host=>{
-    const c=makeClock(C({...AT(3,0)})),lab=el("div",{className:"partlabel",textContent:"\u00a0"});
+    const c=makeClock(C({...AT(3,0)})),lab=el("div",{className:"lcd"});
     host.append(c.el,lab);
-    const read=cc=>{const m=Math.round(cc.ma/6)%60,h=Math.round((cc.ha-m*.5)/30)%12||12;return [h,m]};
+    const read=cc=>{const m=Math.round(cc.ma/6)%60,h=wrap(Math.round((cc.ha-m*.5)/30)%12||12);return [h,m]};
     const up=cc=>{const [h,m]=read(cc);lab.textContent=label(h,m)};
-    c.drag({hands:["minute"],snap:{minute:6},coupled:true,onChange:up,onEnd:cc=>{const [h,m]=read(cc);Lessons.speak(speakEnd(h,m))}});
+    c.drag({hands:["minute"],snap:{minute:6},coupled:true,onChange:up,onEnd:cc=>{const [h,m]=read(cc);Lessons.speak(tstr(h,m))}});
     up(c);return c;
   };
 }
-const both=(h,m)=>`${f24(h===12?0:h,m)} · ${f24(h===12?12:h+12,m)}`;
-const F=freeClock(both,both);
-const HINT=T3("Двигай минутную стрелку. Внизу два времени: до полудня и после.","Move the minute hand. Below you see two times: before noon and after noon.","Sogeza akrabu ya dakika. Chini kuna nyakati mbili: kabla ya adhuhuri na baada.");
+const F=freeClock(tstr),FAP=freeClock((h,m)=>`${tstr(h,m)} AM`);
+const HINT=T3("Двигай минутную стрелку. Цифровые часы показывают то же время.","Move the minute hand. The digital clock shows the same time.","Sogeza akrabu ya dakika. Saa ya dijitali inaonyesha muda ule ule.");
 
 window.THEME_DATA[5]={lessons:[
 /* 5.1 */
-{id:"5.1",title:T3("Сутки и 24 часа","A day and 24 hours","Siku na saa 24"),freeHint:HINT,free:F,
+{id:"5.1",title:T3("Что такое цифровые часы","What is a digital clock","Saa ya dijitali ni nini"),freeHint:HINT,free:F,
  intro:[
-  ST(T3("В сутках 24 часа: день и ночь вместе.","A day has 24 hours: day and night together.","Siku ina saa 24: mchana na usiku pamoja."),{clock:C({hands:{h:true},ha:0,spin:{hand:"hour",period:16000}}),cap:T3("1 сутки = 24 часа","1 day = 24 hours","Siku 1 = saa 24")}),
-  ST(T3("Часовая стрелка за сутки делает два круга. Один круг — 12 часов.","The hour hand goes around two times in a day. One circle is 12 hours.","Akrabu ya saa huzunguka mara mbili kwa siku. Mzunguko mmoja ni saa 12."),{clock:C({hands:{h:true},ha:0,hl:["n12"]})}),
-  ST(T3("Чтобы цифры не повторялись, после 12 мы считаем дальше: 13, 14, 15 и так до 24. Эти числа написаны мелко внутри циферблата.","So that the numbers do not repeat, after 12 we keep counting: 13, 14, 15 and so on up to 24. These small numbers are written inside the clock face.","Ili namba zisijirudie, baada ya 12 tunaendelea: 13, 14, 15 hadi 24. Namba hizi ndogo zimeandikwa ndani ya saa."),{clock:C({hands:{},hl:["i13","i14","i15","i16"]})}),
-  ST(T3("Запомни: у 3 стоит 15, у 6 — 18, у 9 — 21, у 12 — 24.","Remember: by 3 there is 15, by 6 there is 18, by 9 there is 21, by 12 there is 24.","Kumbuka: karibu na 3 kuna 15, na 6 kuna 18, na 9 kuna 21, na 12 kuna 24."),{clock:C({hands:{},hl:["n3","n6","n9","n12","i15","i18","i21","i24"]})})],
- ex:[ch(Q.hours,null,[12,24,60],1),ch(Q.hours,null,[24,12,48],0),ch(Q.hours,null,[60,12,24],2),
-     ch(Q.laps,null,[2,1,12],0),ch(Q.laps,null,[1,2,24],1),ch(Q.laps,null,[12,24,2],2),
-     ch(Q.inner(3),P({hands:{}}),[15,13,18],0),ch(Q.inner(6),P({hands:{}}),[16,18,24],1),ch(Q.inner(9),P({hands:{}}),[19,20,21],2),ch(Q.inner(4),P({hands:{}}),[16,14,20],0)]},
+  ST(T3("Бывают часы без стрелок. На них время написано цифрами. Такие часы называются цифровыми.","Some clocks have no hands. The time is written in numbers. Such clocks are called digital.","Kuna saa zisizo na akrabu. Muda umeandikwa kwa namba. Saa hizo huitwa za dijitali."),{digital:"3:05"}),
+  ST(T3("Слева — часы. Справа — минуты. Между ними два кружка, двоеточие.","On the left are the hours. On the right are the minutes. Between them are two dots, a colon.","Upande wa kushoto ni saa. Upande wa kulia ni dakika. Katikati kuna nukta mbili."),{digital:"3:05",cap:T3("часы : минуты","hours : minutes","saa : dakika")}),
+  ST(T3("Стрелочные и цифровые часы показывают одно и то же. Вот 3:05 в обоих видах.","Analog and digital clocks show the same thing. Here is 3:05 both ways.","Saa za akrabu na za dijitali zinaonyesha kitu kile kile. Hapa ni 3:05 kwa njia zote mbili."),both(3,5)),
+  ST(T3("Минуты всегда пишутся двумя цифрами. Если минут меньше десяти, спереди стоит ноль: 3:05 читается «три ноль пять».","Minutes are always written with two digits. If there are fewer than ten minutes, a zero goes in front: 3:05 is read “three oh five”.","Dakika huandikwa kila mara kwa tarakimu mbili. Zikiwa chini ya kumi, sifuri huwekwa mbele: 3:05 inasomwa “saa 3 dakika 5”."),{digital:"3:05",cap:T3("3:05 = три ноль пять","3:05 = three oh five","3:05 = saa 3 dakika 5")})],
+ ex:[ch(Q.hoursPart,{digital:"7:25"},place(7,[25,12],0),0),ch(Q.minsPart,{digital:"9:40"},place(40,[9,4],1),1),ch(Q.hoursPart,{digital:"11:05"},place(11,[5,1],2),2),ch(Q.minsPart,{digital:"2:15"},place(15,[2,12],0),0),
+     ch(Q.between,{digital:"6:30"},[":",".",","],0),
+     chT(Q.readW("3:05"),{digital:"3:05"},[T3("три ноль пять","three oh five","saa 3 dakika 5"),T3("три пять","three five","saa 3 dakika 50"),T3("тридцать пять","thirty-five","saa 35")],0),
+     chT(Q.readW("7:08"),{digital:"7:08"},[T3("семь восемь","seven eight","saa 7 dakika 80"),T3("семь ноль восемь","seven oh eight","saa 7 dakika 8"),T3("семьдесят восемь","seventy-eight","saa 78")],1),
+     chT(Q.readW("10:02"),{digital:"10:02"},[T3("десять два","ten two","saa 10 dakika 20"),T3("двадцать десять","twenty ten","saa 20 dakika 10"),T3("десять ноль два","ten oh two","saa 10 dakika 2")],2),
+     chT(T3("Как записать цифрами: восемь часов ноль семь минут?","How do we write in digits: eight oh seven?","Tunaandikaje kwa namba: saa 8 dakika 7?"),null,[T3("8:07","8:07","8:07"),T3("8:70","8:70","8:70"),T3("7:08","7:08","7:08")],0),
+     chT(T3("Как записать цифрами: двенадцать часов пятнадцать минут?","How do we write in digits: twelve fifteen?","Tunaandikaje kwa namba: saa 12 dakika 15?"),null,[T3("12:51","12:51","12:51"),T3("12:15","12:15","12:15"),T3("15:12","15:12","15:12")],1)]},
 /* 5.2 */
-{id:"5.2",title:T3("Утро, день, вечер, ночь","Morning, afternoon, evening, night","Asubuhi, mchana, jioni, usiku"),freeHint:HINT,free:F,
+{id:"5.2",title:T3("Из стрелок в цифры","From hands to digits","Kutoka akrabu hadi namba"),freeHint:HINT,free:F,
  intro:[
-  ST(T3("Сутки делятся на четыре части. Ночь — с 0 до 6 часов.","The day has four parts. Night is from 0 to 6 o’clock.","Siku ina sehemu nne. Usiku ni kuanzia saa 0 hadi 6."),{clock:C({...AT(3,0),hands:{h:true},hl:["i24","n3"]}),cap:T3("🌙 ночь: 0–6","🌙 night: 0–6","🌙 usiku: 0–6")}),
-  ST(T3("Утро — с 6 до 12 часов.","Morning is from 6 to 12 o’clock.","Asubuhi ni kuanzia saa 6 hadi 12."),{clock:C({...AT(9,0),hands:{h:true},hl:["n9"]}),cap:T3("🌅 утро: 6–12","🌅 morning: 6–12","🌅 asubuhi: 6–12")}),
-  ST(T3("День — с 12 до 18 часов.","Afternoon is from 12 to 18 o’clock.","Mchana ni kuanzia saa 12 hadi 18."),{clock:C({...AT(3,0),hands:{h:true},hl:["i15","n3"]}),cap:T3("☀️ день: 12–18","☀️ afternoon: 12–18","☀️ mchana: 12–18")}),
-  ST(T3("Вечер — с 18 до 24 часов.","Evening is from 18 to 24 o’clock.","Jioni ni kuanzia saa 18 hadi 24."),{clock:C({...AT(9,0),hands:{h:true},hl:["i21","n9"]}),cap:T3("🌆 вечер: 18–24","🌆 evening: 18–24","🌆 jioni: 18–24")})],
- ex:[partEx(3,0),partEx(8,1),partEx(14,2),partEx(19,0),partEx(10,1),partEx(16,2),partEx(22,0),partEx(1,1),partEx(13,2),partEx(20,1)]},
+  ST(T3("Умеешь читать стрелочные часы? Тогда цифровые тоже сможешь. Сначала смотрим на часовую стрелку: сколько часов.","Can you read analog clocks? Then you can read digital ones too. First look at the hour hand: how many hours.","Unaweza kusoma saa za akrabu? Basi unaweza za dijitali pia. Kwanza tunaangalia akrabu ya saa: saa ngapi."),both(4,20)),
+  ST(T3("Потом на минутную стрелку: сколько минут. Здесь она на цифре 4, это двадцать минут.","Then at the minute hand: how many minutes. Here it is on the number 4, that is twenty minutes.","Kisha akrabu ya dakika: dakika ngapi. Hapa iko kwenye namba 4, hizo ni dakika ishirini."),both(4,20)),
+  ST(T3("Записываем: часы, двоеточие, минуты. Получилось 4:20.","Write: hours, colon, minutes. We get 4:20.","Tunaandika: saa, nukta mbili, dakika. Tunapata 4:20."),{digital:"4:20",cap:T3("4:20","4:20","4:20")})],
+ ex:[readEx(3,5,0),readEx(7,40,1),readEx(10,15,2),readEx(1,50,0),readEx(5,30,1),readEx(8,10,2),readEx(2,45,0),readEx(11,25,1),readEx(6,55,2),readEx(4,35,0)]},
 /* 5.3 */
-{id:"5.3",title:T3("До полудня и после","Before noon and after noon","Kabla ya adhuhuri na baada"),freeHint:HINT,free:F,
+{id:"5.3",title:T3("Из цифр в стрелки","From digits to hands","Kutoka namba hadi akrabu"),freeHint:HINT,free:F,
  intro:[
-  ST(T3("До полудня число то же самое. 9 часов утра — это 9:00. 7 утра — 7:00.","Before noon the number is the same. 9 in the morning is 9:00. 7 in the morning is 7:00.","Kabla ya adhuhuri namba ni ile ile. Saa 9 asubuhi ni 9:00. Saa 7 asubuhi ni 7:00."),{clock:C({...AT(9,0),hl:["hour","n9"]}),cap:T3("9 утра = 9:00","9 in the morning = 9:00","Saa 9 asubuhi = 9:00")}),
-  ST(T3("После полудня прибавляем 12. 3 часа дня — это 3 + 12 = 15, то есть 15:00.","After noon we add 12. 3 in the afternoon is 3 + 12 = 15, which is 15:00.","Baada ya adhuhuri tunaongeza 12. Saa 3 mchana ni 3 + 12 = 15, yaani 15:00."),{clock:C({...AT(3,0),hl:["hour","n3","i15"]}),cap:T3("3 дня = 15:00","3 in the afternoon = 15:00","Saa 3 mchana = 15:00")}),
-  ST(T3("9 часов вечера — это 9 + 12 = 21, то есть 21:00.","9 in the evening is 9 + 12 = 21, which is 21:00.","Saa 9 jioni ni 9 + 12 = 21, yaani 21:00."),{clock:C({...AT(9,0),hl:["hour","n9","i21"]}),cap:T3("9 вечера = 21:00","9 in the evening = 21:00","Saa 9 jioni = 21:00")}),
-  ST(T3("Особые случаи. 12 дня — это 12:00. А полночь, 12 ночи, — это 00:00.","Special cases. 12 at noon is 12:00. And midnight, 12 at night, is 00:00.","Visa maalum. Saa 12 mchana ni 12:00. Na usiku wa manane, saa 12 usiku, ni 00:00."),{clock:C({...AT(12,0),hl:["n12","i24"]}),cap:T3("полдень 12:00 · полночь 00:00","noon 12:00 · midnight 00:00","adhuhuri 12:00 · usiku wa manane 00:00")})],
- ex:[to24Ex(9,"morning",0),to24Ex(2,"day",1),to24Ex(5,"evening",2),to24Ex(11,"evening",0),to24Ex(7,"morning",1),to24Ex(1,"day",2),to24Ex(8,"evening",0),to24Ex(12,"day",1),to24Ex(4,"day",2),to24Ex(10,"evening",0)]},
+  ST(T3("Теперь наоборот: на цифровых часах 7:25, нужно поставить стрелки.","Now the other way: the digital clock shows 7:25, and we set the hands.","Sasa kinyume: saa ya dijitali inaonyesha 7:25, na tunaweka akrabu."),{digital:"7:25"}),
+  ST(T3("Первое число — часы. Ставим часовую стрелку к цифре 7.","The first number is the hours. We put the hour hand near the number 7.","Namba ya kwanza ni saa. Tunaweka akrabu ya saa karibu na namba 7."),both(7,25)),
+  ST(T3("Второе число — минуты. 25 минут: минутная стрелка на цифре 5.","The second number is the minutes. 25 minutes: the minute hand is on the number 5.","Namba ya pili ni dakika. Dakika 25: akrabu ya dakika iko kwenye namba 5."),{clock:C({...AT(7,25),hl:["minute","n5","mn25"]})})],
+ ex:[setD(7,25,12,0),setD(2,40,6,10),setD(10,15,3,30),setD(5,5,9,45),setD(8,50,1,0),setD(1,30,7,20),setD(4,20,11,5),setD(11,35,4,55),setD(6,10,2,25),setD(9,45,5,50)]},
 /* 5.4 */
-{id:"5.4",title:T3("Читаем 24 часа","Reading 24 hours","Kusoma saa 24"),freeHint:HINT,free:F,
+{id:"5.4",title:T3("Утро и вечер: AM и PM","Morning and evening: AM and PM","Asubuhi na jioni: AM na PM"),freeHint:HINT,free:FAP,
  intro:[
-  ST(T3("Читаем так: смотрим на часы и вспоминаем, какая сейчас часть суток.","We read it like this: look at the clock and remember which part of the day it is.","Tunasoma hivi: tunaangalia saa na kukumbuka ni sehemu gani ya siku."),{clock:C({...AT(3,30)})}),
-  ST(T3("Часы показывают 3:30. Если сейчас день, прибавляем 12: получается 15:30.","The clock shows 3:30. If it is afternoon, we add 12: that gives 15:30.","Saa inaonyesha 3:30. Ikiwa ni mchana, tunaongeza 12: inakuwa 15:30."),{clock:C({...AT(3,30),hl:["hour","i15"]}),cap:T3("день: 15:30","afternoon: 15:30","mchana: 15:30")}),
-  ST(T3("Если сейчас утро или ночь, число остаётся: 3:30 ночи — это 03:30.","If it is morning or night, the number stays: 3:30 at night is 03:30.","Ikiwa ni asubuhi au usiku, namba inabaki: saa 3:30 usiku ni 03:30."),{clock:C({...AT(3,30),hl:["hour","n3"]}),cap:T3("ночь: 03:30","night: 03:30","usiku: 03:30")})],
- ex:[readEx(3,30,"day",0),readEx(9,15,"evening",1),readEx(7,45,"morning",2),readEx(5,10,"evening",0),readEx(11,20,"evening",1),readEx(2,40,"day",2),readEx(8,5,"morning",0),readEx(6,50,"evening",1),readEx(1,25,"night",2),readEx(10,35,"morning",0)]},
+  ST(T3("В сутках два раза по 12 часов. Чтобы не перепутать утро и вечер, на цифровых часах пишут AM или PM.","A day has two lots of 12 hours. To tell morning from evening, digital clocks write AM or PM.","Siku ina mizunguko miwili ya saa 12. Ili kutofautisha asubuhi na jioni, saa za dijitali huandika AM au PM."),{digital:"8:30 AM"}),
+  ST(T3("AM — до полудня, то есть с полуночи до 12 часов дня. 8:30 AM — это утро.","AM is before noon, from midnight until 12 midday. 8:30 AM is morning.","AM ni kabla ya adhuhuri, kuanzia usiku wa manane hadi saa 12 mchana. 8:30 AM ni asubuhi."),{digital:"8:30 AM",cap:T3("до полудня","before noon","kabla ya adhuhuri")}),
+  ST(T3("PM — после полудня, с 12 дня до полуночи. 8:30 PM — это вечер.","PM is after noon, from 12 midday until midnight. 8:30 PM is evening.","PM ni baada ya adhuhuri, kuanzia saa 12 mchana hadi usiku wa manane. 8:30 PM ni jioni."),{digital:"8:30 PM",cap:T3("после полудня","after noon","baada ya adhuhuri")}),
+  ST(T3("Стрелки показывают одно и то же и утром, и вечером. Различает их только AM или PM.","The hands show the same in the morning and in the evening. Only AM or PM tells them apart.","Akrabu zinaonyesha sawa asubuhi na jioni. AM au PM tu ndiyo inayozitofautisha."),both(8,30,"PM"))],
+ ex:[chT(Q.am,null,[Q.before,Q.after,T3("Ночь","Night","Usiku")],0),chT(Q.pm,null,[Q.before,Q.after,T3("Ночь","Night","Usiku")],1),
+     apEx(9,30,"AM"),apEx(7,15,"PM"),apEx(11,40,"AM"),apEx(4,5,"PM"),apEx(10,25,"PM"),apEx(6,45,"AM"),
+     wrEx(5,20,true,0),wrEx(8,10,false,1)]},
 /* 5.5 */
-{id:"5.5",title:T3("Туда и обратно","There and back","Huko na kurudi"),freeHint:HINT,free:F,
+{id:"5.5",title:T3("Найди пару","Find the match","Tafuta jozi"),freeHint:HINT,free:F,
  intro:[
-  ST(T3("Теперь в обратную сторону. Если число больше 12, вычитаем 12. 17:00 — это 17 − 12 = 5 часов вечера.","Now the other way. If the number is more than 12, we subtract 12. 17:00 is 17 − 12 = 5 in the evening.","Sasa kinyume. Ikiwa namba ni kubwa kuliko 12, tunaondoa 12. 17:00 ni 17 − 12 = saa 5 jioni."),{clock:C({...AT(5,0),hl:["i17","n5"]}),cap:T3("17:00 = 5 вечера","17:00 = 5 in the evening","17:00 = saa 5 jioni")}),
-  ST(T3("Если число меньше 12, оно то же: 08:00 — это 8 утра. 00:00 — это 12 ночи.","If the number is less than 12, it stays: 08:00 is 8 in the morning. 00:00 is 12 at night.","Ikiwa namba ni ndogo kuliko 12, inabaki: 08:00 ni saa 8 asubuhi. 00:00 ni saa 12 usiku."),{clock:C({...AT(8,0),hl:["n8"]}),cap:T3("08:00 = 8 утра","08:00 = 8 in the morning","08:00 = saa 8 asubuhi")})],
- ex:[to12Ex(5,"evening",0),to12Ex(3,"day",1),to12Ex(9,"morning",2),to12Ex(10,"evening",0),to12Ex(1,"day",1),
-     setBoth(4,0,"day",10,0),setBoth(9,30,"evening",3,0),setBoth(6,15,"morning",12,0),setBoth(11,45,"evening",5,20),setBoth(2,10,"day",9,0)]},
+  ST(T3("Покажу два вида часов рядом. Нужно сказать, показывают ли они одно и то же время.","I will show two kinds of clocks side by side. You say whether they show the same time.","Nitaonyesha aina mbili za saa pamoja. Unasema kama zinaonyesha muda ule ule."),both(6,15)),
+  ST(T3("Здесь 6:15 и 6:15. Время одинаковое. А вот 6:15 и 3:06 — разное: часы и минуты перепутаны.","Here is 6:15 and 6:15. The time is the same. But 6:15 and 3:06 are different: the hours and the minutes are mixed up.","Hapa ni 6:15 na 6:15. Muda ni ule ule. Lakini 6:15 na 3:06 ni tofauti: saa na dakika zimechanganywa."),[{clock:C(AT(6,15))},D(3,6)])],
+ ex:[sameEx(3,10,3,10,true),sameEx(7,25,5,35,false),sameEx(9,45,9,45,true),sameEx(2,30,3,30,false),sameEx(11,5,11,5,true),
+     sameEx(4,20,4,25,false),sameEx(1,50,1,50,true),sameEx(8,15,3,40,false),sameEx(6,35,6,35,true),sameEx(12,40,8,0,false)]},
 /* 5.6 */
 {id:"5.6",title:T3("Проверка темы","Topic check","Mtihani wa mada"),freeHint:HINT,free:F,
- intro:[ST(T3("Покажи, что ты умеешь считать сутки. Нужно 8 верных ответов из 10.","Show that you can count a whole day. You need 8 correct answers out of 10.","Onyesha unaweza kuhesabu siku nzima. Unahitaji majibu 8 sahihi kati ya 10."),{clock:C({...AT(3,0)})})],
- ex:[to24Ex(6,"evening",1),to24Ex(3,"day",0),to12Ex(7,"evening",2),to12Ex(11,"morning",0),
-     readEx(4,15,"day",2),readEx(10,50,"evening",0),readEx(8,25,"morning",1),
-     setBoth(5,30,"day",11,10),setBoth(9,5,"evening",4,40),setBoth(1,45,"night",8,0)]}
+ intro:[ST(T3("Покажи, что ты читаешь цифровые и стрелочные часы. Нужно 8 верных ответов из 10.","Show that you can read digital and analog clocks. You need 8 correct answers out of 10.","Onyesha unaweza kusoma saa za dijitali na za akrabu. Unahitaji majibu 8 sahihi kati ya 10."),both(5,35))],
+ ex:[readEx(3,15,1),readEx(8,40,0),readEx(11,5,2),
+     setD(6,20,1,0),setD(9,55,4,5),setD(2,35,8,30),
+     apEx(5,45,"PM"),apEx(10,5,"AM"),
+     sameEx(4,50,4,50,true),sameEx(7,10,10,7,false)]}
 ]};
 })();
