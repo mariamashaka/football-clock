@@ -131,3 +131,4 @@
 
 .dial .inum.sw{fill:#b8590a}
 .dial .inum.sw.hl{fill:#d62828}
+.dial.rom .num text{font-size:8px;letter-spacing:-.2px}

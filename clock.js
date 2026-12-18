@@ -6,18 +6,20 @@ function S(tag,attrs={},...kids){const e=document.createElementNS(SV,tag);for(co
 const norm360=a=>((a%360)+360)%360;
 const dAng=(a,b)=>((a-b+540)%360+360)%360-180;      /* кратчайшая разница углов */
 const INK="#10302f";
+const RM=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 function makeClock(o={}){
   const nums=o.nums||[],slots=o.slots||[],hands=o.hands||{h:true,m:true},mins=!!o.mins;
-  const svg=S("svg",{viewBox:"-60 -60 120 120",class:"dial"+(mins?" mins":"")+(o.cls?" "+o.cls:"")});
+  const svg=S("svg",{viewBox:"-60 -60 120 120",class:"dial"+(mins?" mins":"")+(o.roman?" rom":"")+(o.cls?" "+o.cls:"")});
   svg.setAttribute("aria-hidden","true");
   svg.append(S("circle",{r:54,fill:"#fff",stroke:INK,"stroke-width":4,"data-part":"face"}));
   if(o.ticks||mins)for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=mins?(big?46.5:49.5):(big?46:49),r2=mins?52.5:52;svg.append(S("line",{class:"tk","data-part":"t"+i,x1:Math.sin(a)*r1,y1:-Math.cos(a)*r1,x2:Math.sin(a)*r2,y2:-Math.cos(a)*r2,stroke:INK,"stroke-width":big?2:1,"pointer-events":"none"}))}
+  if(o.dots)for(let n=1;n<=12;n++){const a=n*30*Math.PI/180,q=n%3===0;svg.append(S("circle",{cx:Math.sin(a)*47,cy:-Math.cos(a)*47,r:q?3:1.7,fill:INK,"data-part":"d"+n,"pointer-events":"none"}))}
   const pos=(n,r)=>{const a=n*30*Math.PI/180;return [Math.sin(a)*r,-Math.cos(a)*r]};
   const NR=mins?31:38,NB=mins?7.8:8.5;
   if(mins)for(let v=5;v<=55;v+=5){const [x,y]=pos(v/5,43);svg.append(S("g",{class:"mlab","data-part":"mn"+v,transform:`translate(${x} ${y})`,"pointer-events":"none"},S("circle",{r:3.7,class:"mbg"}),S("text",{y:1.7,"text-anchor":"middle"},String(v))))}
   slots.forEach(n=>{const [x,y]=pos(n,NR);svg.append(S("g",{class:"slot","data-slot":n,transform:`translate(${x} ${y})`},S("circle",{r:mins?8.6:9.5,class:"sbg"})))});
   if(o.inner)for(let n=1;n<=12;n++){const [x,y]=pos(n,mins?19.5:23),L=Array.isArray(o.inner);svg.append(S("text",{class:"inum"+(L?" sw":""),"data-part":"i"+(n+12),x,y:y+1.9,"text-anchor":"middle","pointer-events":"none"},String(L?o.inner[n-1]:(n===12?24:n+12))))}
-  nums.forEach(n=>{const [x,y]=pos(n,NR);svg.append(S("g",{class:"num","data-part":"n"+n,transform:`translate(${x} ${y})`},S("circle",{r:NB,class:"nbg"}),S("text",{y:4.3,"text-anchor":"middle"},String(n))))});
+  nums.forEach(n=>{const [x,y]=pos(n,NR);svg.append(S("g",{class:"num","data-part":"n"+n,transform:`translate(${x} ${y})`},S("circle",{r:NB,class:"nbg"}),S("text",{y:4.3,"text-anchor":"middle"},String(o.roman?RM[n]:n))))});
   const hand=(len,w,col,part)=>S("g",{class:"hand","data-part":part},
     S("line",{class:"glow",x1:0,y1:7,x2:0,y2:-len,stroke:"#ffd25a","stroke-width":w+9,"stroke-linecap":"round"}),
     S("line",{x1:0,y1:7,x2:0,y2:-len,stroke:col,"stroke-width":w,"stroke-linecap":"round"}),
