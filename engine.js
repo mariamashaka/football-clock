@@ -100,7 +100,7 @@ function trail(){
   const out=[],sk=Clock.setup().skin;
   const hero=el("div",{className:"hero"},el("h1",{textContent:ui(U.lessons)}));
   out.push(hero);
-  const sys=Clock.setup().sys,vis=THEMES.filter(t=>!(t.need&&!sys.includes(t.need))&&!(t.min2&&sys.length<2));
+  const sys=Clock.setup().sys,vis=THEMES.filter(t=>!(t.need&&!sys.includes(t.need))&&!(t.min2&&sys.length<2)&&!(DATA()[t.n]&&DATA()[t.n].lessons.length===0));
   vis.forEach((t,vi)=>{
     const th=DATA()[t.n],prev=vi?DATA()[vis[vi-1].n]:null;
     const open=th&&(vi===0||(prev&&prev.lessons.every(l=>done(l.id))));
