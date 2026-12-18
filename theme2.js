@@ -65,7 +65,8 @@ window.THEME_DATA[2]={lessons:[
  intro:[
   ST(T3("Когда большая стрелка смотрит вверх, на 12, время ровное.","When the big hand points up, at 12, the time is exactly on the hour.","Akrabu ndefu ikielekea juu, kwenye 12, muda ni saa kamili."),{clock:C({...AT(3,0),hl:["minute","n12"]})}),
   ST(T3("Тогда смотрим только на часовую (маленькую) стрелку. На какую цифру она показывает, столько и часов.","Then we look only at the hour hand. The number it points at is the hour.","Kisha tunaangalia akrabu ya saa tu. Namba inayoielekea ndiyo saa."),{clock:C({...AT(3,0),hl:["hour"]})}),
-  ...intro(1,6)],
+  ...intro(1,6),
+  ST(T3("Такое время можно сказать двумя способами: «4 часа» или «4 часа ровно».","This time can be said in two ways: “four o’clock” or “four o’clock sharp”.","Muda huu unaweza kusema kwa njia mbili: “saa 4” au “saa 4 kamili”."),{clock:C({...AT(4,0),hl:["hour","minute"]}),cap:T3("4:00 · 4 часа ровно","4:00 · four o’clock sharp","4:00 · saa 4 kamili")})],
  ex:[digEx(3,0),wordEx(5,1),setEx(2,6),digEx(6,2),digEx(1,1),setEx(4,9),wordEx(2,0),digEx(5,2),setEx(6,12),wordEx(4,2)]},
 {id:"2.2",title:T3("Семь, восемь… двенадцать часов","Seven, eight… twelve o’clock","Saa 7, 8… 12"),
  freeHint,free,
