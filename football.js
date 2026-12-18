@@ -136,6 +136,37 @@ function man(who,pose,team,cls){
 }
 const warm=(who,team)=>Promise.all(Object.keys(POSE).map(p=>sprite(who,p,team)));
 
+
+/* ---- крик «Гол!»: сначала запись assets/audio/goal-<язык>.mp3, если она есть; иначе шум трибун и растянутый голос ---- */
+let actx=null;
+function crowd(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const c=actx,len=Math.floor(c.sampleRate*1.6),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=c.createBufferSource();src.buffer=buf;
+    const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1400;bp.Q.value=.6;
+    const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);
+    g.gain.linearRampToValueAtTime(.55,c.currentTime+.18);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.6);
+    src.connect(bp);bp.connect(g);g.connect(c.destination);src.start();
+  }catch(e){}
+}
+function voice(word){
+  if(!("speechSynthesis" in window))return;
+  try{const u=new SpeechSynthesisUtterance(word);u.lang={ru:"ru-RU",en:"en-US",sw:"sw-TZ"}[lang()]||"en-US";
+    u.pitch=1.7;u.rate=.65;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function cheer(){
+  if(Lessons.muted&&Lessons.muted())return;
+  const word={ru:"Гоооол!",en:"Gooooal!",sw:"Gooooli!"}[lang()]||"Goal!";
+  const fallback=()=>{crowd();voice(word)};
+  try{
+    const a=new Audio(`assets/audio/goal-${lang()}.mp3`);a.volume=1;
+    a.onerror=fallback;
+    const r=a.play();if(r&&r.catch)r.catch(fallback);
+  }catch(e){fallback()}
+}
+
 /* ---- табло ---- */
 function board(a,b,me,op){
   const dot=id=>el("i",{className:"kdot",style:`background:${TEAMS[id].k.shirt}`});
@@ -170,7 +201,7 @@ function strip(th,li,res){
       if(ok){
         ball.animate([{left:"20%",bottom:"12px"},{left:"58%",bottom:(hi+30)+"px",offset:.55},{left:"90%",bottom:hi+"px"}],{duration:520,easing:"ease-out",fill:"forwards"});
         keeper.animate([{transform:"translate(0,0)"},{transform:`translate(${-14}px,${side*0}px) rotate(-8deg)`}],{duration:500,fill:"forwards"});
-        go(420,()=>{keeper.setPose("sad");net.classList.add("hit");pop(L10(UI.goal),true);Lessons.say(L10(UI.goal))});
+        go(420,()=>{keeper.setPose("sad");net.classList.add("hit");pop(L10(UI.goal),true);cheer()});
       }else{
         ball.animate([{left:"20%",bottom:"12px"},{left:"58%",bottom:"52px",offset:.55},{left:"78%",bottom:"36px"},{left:"77%",bottom:"10px"}],{duration:640,easing:"ease-out",fill:"forwards"});
         go(430,()=>{keeper.setPose("joy");pop(L10(UI.saved),false)});

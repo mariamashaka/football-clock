@@ -230,6 +230,6 @@ function free(th,li){
   if(L.freeHint)say(tx(L.freeHint));
 }
 
-return {trail,PASS,free,runEx,intro,speak,hush,tx,ui,put,say};
+return {trail,PASS,free,runEx,intro,speak,hush,tx,ui,put,say,muted:()=>mute};
 })();
 window.openTrail=Lessons.trail;
