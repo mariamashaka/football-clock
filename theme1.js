@@ -26,24 +26,24 @@ const Q={
  face:T3("Нажми на циферблат.","Tap the clock face.","Gusa uso wa saa."),
  centre:T3("Нажми на центр часов.","Tap the centre of the clock.","Gusa katikati ya saa."),
  num:n=>T3(`Нажми на цифру ${n}.`,`Tap the number ${n}.`,`Gusa namba ${n}.`),
- hourH:T3("Нажми на маленькую стрелку.","Tap the small hand.","Gusa akrabu fupi."),
- minH:T3("Нажми на большую стрелку.","Tap the big hand.","Gusa akrabu ndefu."),
+ hourH:T3("Нажми на часовую стрелку.","Tap the hour hand.","Gusa akrabu ya saa."),
+ minH:T3("Нажми на минутную стрелку.","Tap the minute hand.","Gusa akrabu ya dakika."),
  secH:T3("Нажми на секундную стрелку.","Tap the second hand.","Gusa akrabu ya sekunde."),
  showsH:T3("Нажми на ту стрелку, которая показывает часы.","Tap the hand that shows the hours.","Gusa akrabu inayoonyesha saa."),
  showsM:T3("Нажми на ту стрелку, которая показывает минуты.","Tap the hand that shows the minutes.","Gusa akrabu inayoonyesha dakika."),
- skip:T3("Нажми на ту стрелку, которую мы не считаем.","Tap the hand we do not need for telling the time.","Gusa akrabu ambayo hatuihitaji kusoma saa."),
+ skip:T3("Нажми на стрелку, по которой мы не узнаём время.","Tap the hand we do not use to tell the time.","Gusa akrabu ambayo hatuitumii kusoma saa."),
  setAny:n=>T3(`Поставь стрелку на цифру ${n}.`,`Move the hand to the number ${n}.`,`Weka akrabu kwenye namba ${n}.`),
  setH:n=>T3(`Поставь маленькую стрелку на цифру ${n}.`,`Move the small hand to ${n}.`,`Weka akrabu fupi kwenye namba ${n}.`),
  setM:n=>T3(`Поставь большую стрелку на цифру ${n}.`,`Move the big hand to ${n}.`,`Weka akrabu ndefu kwenye namba ${n}.`),
  drop:T3("Перетащи цифры на их места.","Drag the numbers to their places.","Buruta namba hadi mahali pake."),
- pointH:T3("На какую цифру показывает маленькая стрелка?","Which number is the small hand pointing at?","Akrabu fupi inaelekeza namba gani?"),
- pointM:T3("На какую цифру показывает большая стрелка?","Which number is the big hand pointing at?","Akrabu ndefu inaelekeza namba gani?"),
+ pointH:T3("На какую цифру показывает часовая стрелка?","Which number is the hour hand pointing at?","Akrabu ya saa inaelekeza namba gani?"),
+ pointM:T3("На какую цифру показывает минутная стрелка?","Which number is the minute hand pointing at?","Akrabu ya dakika inaelekeza namba gani?"),
  dir:T3("Куда идёт стрелка?","Which way is the hand going?","Akrabu inaelekea upande gani?"),
  faster:T3("Какая стрелка быстрее?","Which hand is faster?","Akrabu ipi ni ya haraka zaidi?"),
  whoH:T3("Какая стрелка показывает часы?","Which hand shows the hours?","Akrabu ipi inaonyesha saa?"),
  whoM:T3("Какая стрелка показывает минуты?","Which hand shows the minutes?","Akrabu ipi inaonyesha dakika?"),
  at:n=>T3(`Какая стрелка показывает на цифру ${n}?`,`Which hand points at ${n}?`,`Akrabu ipi inaelekeza namba ${n}?`)};
-const SMALLBIG=[T3("Маленькая","The small one","Fupi"),T3("Большая","The big one","Ndefu")];
+const SMALLBIG=[T3("Часовая","The hour hand","Ya saa"),T3("Минутная","The minute hand","Ya dakika")];
 const CW=T3("По часовой стрелке","Clockwise","Kwa mwelekeo wa saa"),CCW=T3("Против часовой стрелки","Counterclockwise","Kinyume cha mwelekeo wa saa");
 const dirEx=(dir,ans,t)=>chT(Q.dir,{clock:C({hands:{m:true},ma:t,spin:{hand:"minute",dir,period:7000}})},[CW,CCW],ans);
 
@@ -64,7 +64,7 @@ const F={
  hour:host=>freeClock(host,{clock:{ha:90,ma:0},move:["hour"],snap:{hour:30},change:(c,lab)=>{lab.textContent=String(numOf(c.ha))},end:c=>sayN(numOf(c.ha))}),
  minute:host=>freeClock(host,{clock:{ha:90,ma:0},move:["minute"],coupled:true}),
  both:host=>freeClock(host,{clock:{ha:90,ma:0},move:["minute"],coupled:true,change:(c,lab)=>{
-   lab.textContent=pick(T3("маленькая ","small ","fupi "))+numOf(c.ha)+pick(T3(" · большая "," · big "," · ndefu "))+numOf(c.ma)}}),
+   lab.textContent=pick(T3("часовая ","hour ","saa "))+numOf(c.ha)+pick(T3(" · минутная "," · minute "," · dakika "))+numOf(c.ma)}}),
  secs:host=>freeClock(host,{clock:{hands:{h:true,m:true,s:true},ha:90,ma:0,spin:{hand:"second",period:60000}},move:["minute"],coupled:true})
 };
 
@@ -114,7 +114,7 @@ window.THEME_DATA[1]={lessons:[
  freeHint:T3("Двигай маленькую стрелку. Она показывает час.","Move the small hand. It shows the hour.","Sogeza akrabu fupi. Inaonyesha saa."),free:F.hour,
  intro:[
   ST(T3("У часов две главные стрелки: маленькая и большая.","A clock has two main hands: a small one and a big one.","Saa ina akrabu mbili kuu: fupi na ndefu."),P({...AT(4,0)})),
-  ST(T3("Маленькая стрелка короткая и толстая. Она показывает часы.","The small hand is short and thick. It shows the hours.","Akrabu fupi ni fupi na nene. Inaonyesha saa."),P({...AT(4,0),hl:["hour"]})),
+  ST(T3("Маленькая стрелка короткая и толстая. Она показывает часы. Поэтому её называют часовой.","The small hand is short and thick. It shows the hours, so it is called the hour hand.","Akrabu fupi ni fupi na nene. Inaonyesha saa, kwa hiyo inaitwa akrabu ya saa."),P({...AT(4,0),hl:["hour"]})),
   ST(T3("Она ходит медленно, как улитка. Чтобы пройти один круг, ей нужно 12 часов.","It moves slowly, like a snail. One full circle takes it 12 hours.","Inatembea polepole, kama konokono. Mzunguko mmoja unachukua saa 12."),P({...AT(4,0),hl:["hour"],spin:{hand:"hour",period:12000}})),
   ST(T3("Маленькая стрелка показывает на цифру. Это и есть час.","The small hand points at a number. That number is the hour.","Akrabu fupi inaelekeza kwenye namba. Namba hiyo ndiyo saa."),P({...AT(4,0),hl:["hour","n4"]}))],
  ex:[tap(Q.hourH,AT(3,0),"hour"),tap(Q.hourH,AT(7,0),"hour"),tap(Q.hourH,AT(10,0),"hour"),
@@ -124,7 +124,7 @@ window.THEME_DATA[1]={lessons:[
 {id:"1.5",title:T3("Большая стрелка: минуты","The big hand: minutes","Akrabu ndefu: dakika"),
  freeHint:T3("Двигай большую стрелку. Маленькая сама ползёт следом.","Move the big hand. The small hand crawls along by itself.","Sogeza akrabu ndefu. Akrabu fupi inafuata yenyewe."),free:F.minute,
  intro:[
-  ST(T3("Большая стрелка длинная и тонкая.","The big hand is long and thin.","Akrabu ndefu ni ndefu na nyembamba."),P({...AT(3,0),hl:["minute"]})),
+  ST(T3("Большая стрелка длинная и тонкая. Она показывает минуты, и её называют минутной.","The big hand is long and thin. It shows the minutes, so it is called the minute hand.","Akrabu ndefu ni ndefu na nyembamba. Inaonyesha dakika, kwa hiyo inaitwa akrabu ya dakika."),P({...AT(3,0),hl:["minute"]})),
   ST(T3("Она бегает намного быстрее. Пока она делает круг, маленькая сдвигается всего на одну цифру.","It runs much faster. While it goes around once, the small hand moves only one number.","Inakimbia kwa kasi zaidi. Inapozunguka mara moja, akrabu fupi inasogea namba moja tu."),P({...AT(3,0),hl:["minute"],spin:{hand:"minute",coupled:true,period:5000}})),
   ST(T3("Большая стрелка показывает минуты. Сколько их, мы узнаем позже. Пока запомним, где она.","The big hand shows the minutes. We will learn how many later. For now, just notice where it is.","Akrabu ndefu inaonyesha dakika. Tutajua ni ngapi baadaye. Sasa kumbuka tu mahali ilipo."),P({...AT(3,0),hl:["minute"]}))],
  ex:[tap(Q.minH,ANG(2,6),"minute"),tap(Q.minH,ANG(9,3),"minute"),tap(Q.minH,ANG(5,9),"minute"),
@@ -134,9 +134,9 @@ window.THEME_DATA[1]={lessons:[
 {id:"1.6",title:T3("Кто есть кто","Who is who","Nani ni nani"),
  freeHint:T3("Двигай большую стрелку и смотри, куда показывает каждая.","Move the big hand and see where each hand points.","Sogeza akrabu ndefu uone kila akrabu inaelekea wapi."),free:F.both,
  intro:[
-  ST(T3("Маленькая стрелка медленная. Она показывает часы.","The small hand is slow. It shows the hours.","Akrabu fupi ni ya polepole. Inaonyesha saa."),P({...AT(5,0),hl:["hour"]})),
-  ST(T3("Большая стрелка быстрая. Она показывает минуты.","The big hand is fast. It shows the minutes.","Akrabu ndefu ni ya haraka. Inaonyesha dakika."),P({...AT(5,0),hl:["minute"]})),
-  ST(T3("Маленькая ходит не спеша, часы показывает. Большая бегает, минутки считает.","The small one walks slowly and shows the hours. The big one runs and counts the minutes.","Fupi inatembea polepole na kuonyesha saa. Ndefu inakimbia na kuhesabu dakika."),P({...AT(5,0),hl:["hour","minute"]}))],
+  ST(T3("Маленькая стрелка медленная. Она показывает часы. Это часовая стрелка.","The small hand is slow. It shows the hours. It is the hour hand.","Akrabu fupi ni ya polepole. Inaonyesha saa. Ni akrabu ya saa."),P({...AT(5,0),hl:["hour"]})),
+  ST(T3("Большая стрелка быстрая. Она показывает минуты. Это минутная стрелка.","The big hand is fast. It shows the minutes. It is the minute hand.","Akrabu ndefu ni ya haraka. Inaonyesha dakika. Ni akrabu ya dakika."),P({...AT(5,0),hl:["minute"]})),
+  ST(T3("Часовая ходит не спеша, часы показывает. Минутная бегает, минутки считает.","The hour hand walks slowly and shows the hours. The minute hand runs and counts the minutes.","Akrabu ya saa inatembea polepole na kuonyesha saa. Akrabu ya dakika inakimbia na kuhesabu dakika."),P({...AT(5,0),hl:["hour","minute"]}))],
  ex:[tap(Q.showsH,ANG(3,9),"hour"),tap(Q.showsM,ANG(7,12),"minute"),tap(Q.showsH,ANG(10,6),"hour"),tap(Q.showsM,ANG(2,3),"minute"),
      chT(Q.faster,null,SMALLBIG,1),chT(Q.whoM,P(ANG(8,12)),SMALLBIG,1),chT(Q.whoH,P(ANG(1,6)),SMALLBIG,0),
      chT(Q.at(3),P(ANG(3,9)),SMALLBIG,0),chT(Q.at(6),P(ANG(11,6)),SMALLBIG,1),chT(Q.at(9),P(ANG(9,12)),SMALLBIG,0)]},
@@ -145,8 +145,8 @@ window.THEME_DATA[1]={lessons:[
  freeHint:T3("Секундная бежит сама. Ты двигаешь большую.","The second hand runs by itself. You move the big one.","Akrabu ya sekunde inakimbia yenyewe. Wewe unasogeza ndefu."),free:F.secs,
  intro:[
   ST(T3("Есть ещё третья стрелка, тонкая и быстрая. Она считает секунды.","There is a third hand, thin and fast. It counts the seconds.","Kuna akrabu ya tatu, nyembamba na ya haraka. Inahesabu sekunde."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["second"],spin:{hand:"second",period:6000}})),
-  ST(T3("Один её круг — одна минута. Она бежит так быстро, что мы на неё не смотрим.","One circle of it is one minute. It runs so fast that we do not watch it.","Mzunguko wake mmoja ni dakika moja. Inakimbia kwa kasi hivi kwamba hatuiangalii."),P({...AT(10,10),hands:{h:true,m:true,s:true},spin:{hand:"second",period:60000}})),
-  ST(T3("Чтобы узнать время, нам нужны только две стрелки: маленькая и большая.","To tell the time we need only two hands: the small one and the big one.","Ili kujua saa tunahitaji akrabu mbili tu: fupi na ndefu."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["hour","minute"],spin:{hand:"second",period:60000}}))],
+  ST(T3("Один её круг — одна минута. Она нужна, чтобы считать секунды. Время по ней не узнают.","One circle of it is one minute. It is for counting seconds. We do not use it to tell the time.","Mzunguko wake mmoja ni dakika moja. Inatumika kuhesabu sekunde. Hatuitumii kusoma saa."),P({...AT(10,10),hands:{h:true,m:true,s:true},spin:{hand:"second",period:60000}})),
+  ST(T3("Чтобы узнать время, нам нужны только две стрелки: часовая и минутная.","To tell the time we need only two hands: the hour hand and the minute hand.","Ili kujua saa tunahitaji akrabu mbili tu: ya saa na ya dakika."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["hour","minute"],spin:{hand:"second",period:60000}}))],
  ex:[tap(Q.secH,{...ANG(3,6),sa:100,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(8,12),sa:250,hands:{h:true,m:true,s:true}},"second"),
      tap(Q.secH,{...ANG(11,3),sa:30,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(5,9),sa:190,hands:{h:true,m:true,s:true}},"second"),
      ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[30,60,100],1),
