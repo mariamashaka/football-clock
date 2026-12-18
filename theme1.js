@@ -110,7 +110,7 @@ window.THEME_DATA[1]={lessons:[
      ch(T3("Какая цифра идёт перед 12?","Which number comes before 12?","Namba gani inakuja kabla ya 12?"),P({hands:{}}),[11,1,10],0),
      ch(T3("Какая цифра стоит между 4 и 6?","Which number is between 4 and 6?","Namba gani iko kati ya 4 na 6?"),P({hands:{}}),[3,5,7],1)]},
 /* 1.4 */
-{id:"1.4",title:T3("Маленькая стрелка: часы","The small hand: hours","Akrabu fupi: saa"),
+{id:"1.4",title:T3("Часовая стрелка: часы","The hour hand: hours","Akrabu ya saa: saa"),
  freeHint:T3("Двигай маленькую стрелку. Она показывает час.","Move the small hand. It shows the hour.","Sogeza akrabu fupi. Inaonyesha saa."),free:F.hour,
  intro:[
   ST(T3("У часов две главные стрелки: маленькая и большая.","A clock has two main hands: a small one and a big one.","Saa ina akrabu mbili kuu: fupi na ndefu."),P({...AT(4,0)})),
@@ -121,7 +121,7 @@ window.THEME_DATA[1]={lessons:[
      ch(Q.pointH,P(AT(1,0)),[1,5,12],0),ch(Q.pointH,P(AT(4,0)),[2,4,8],1),ch(Q.pointH,P(AT(9,0)),[3,9,6],1),ch(Q.pointH,P(AT(11,0)),[12,10,11],2),
      set(Q.setH(5),AT(2,0),"hour",5),set(Q.setH(8),AT(11,0),"hour",8),set(Q.setH(2),AT(6,0),"hour",2)]},
 /* 1.5 */
-{id:"1.5",title:T3("Большая стрелка: минуты","The big hand: minutes","Akrabu ndefu: dakika"),
+{id:"1.5",title:T3("Минутная стрелка: минуты","The minute hand: minutes","Akrabu ya dakika: dakika"),
  freeHint:T3("Двигай большую стрелку. Маленькая сама ползёт следом.","Move the big hand. The small hand crawls along by itself.","Sogeza akrabu ndefu. Akrabu fupi inafuata yenyewe."),free:F.minute,
  intro:[
   ST(T3("Большая стрелка длинная и тонкая. Она показывает минуты, и её называют минутной.","The big hand is long and thin. It shows the minutes, so it is called the minute hand.","Akrabu ndefu ni ndefu na nyembamba. Inaonyesha dakika, kwa hiyo inaitwa akrabu ya dakika."),P({...AT(3,0),hl:["minute"]})),
