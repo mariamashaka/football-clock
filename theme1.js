@@ -8,6 +8,8 @@ const AT=(h,m)=>({ha:(h%12)*30+m*.5,ma:m*6});          /* время h:m */
 const ANG=(hn,mn)=>({ha:(hn%12)*30,ma:(mn%12)*30});     /* стрелки на цифры hn и mn */
 const C=(o={})=>({nums:ALL,hands:{h:true,m:true},...o});
 const P=o=>({clock:C(o)});
+const SEC=a=>P({...ANG(4,8),sa:a,hands:{h:true,m:true,s:true},hl:["second"]});
+const SECQ=T3("Секундная стрелка прошла с начала минуты вот столько. Сколько секунд прошло?","The second hand has gone this far since the minute began. How many seconds have passed?","Akrabu ya sekunde imefika hapa tangu dakika ianze. Sekunde ngapi zimepita?");
 const ST=(text,pic)=>({text,pic});
 const lang=()=>Clock.setup().main||"ru";
 const pick=o=>o[lang()]||o.ru;
@@ -146,13 +148,18 @@ window.THEME_DATA[1]={lessons:[
  intro:[
   ST(T3("Есть ещё третья стрелка, тонкая и быстрая. Она считает секунды.","There is a third hand, thin and fast. It counts the seconds.","Kuna akrabu ya tatu, nyembamba na ya haraka. Inahesabu sekunde."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["second"],spin:{hand:"second",period:6000}})),
   ST(T3("Один её круг — одна минута. Она нужна, чтобы считать секунды. Время по ней не узнают.","One circle of it is one minute. It is for counting seconds. We do not use it to tell the time.","Mzunguko wake mmoja ni dakika moja. Inatumika kuhesabu sekunde. Hatuitumii kusoma saa."),P({...AT(10,10),hands:{h:true,m:true,s:true},spin:{hand:"second",period:60000}})),
+  ST(T3("Секундная стрелка идёт по кругу за 60 секунд. Дошла до 3 — прошло 15 секунд. До 6 — полкруга, 30 секунд. До 9 — 45 секунд. До 12 — целая минута.","The second hand goes around in 60 seconds. At the 3: 15 seconds have passed. At the 6: half a circle, 30 seconds. At the 9: 45 seconds. At the 12: a whole minute.","Akrabu ya sekunde huzunguka kwa sekunde 60. Ikifika 3: sekunde 15. Ikifika 6: nusu duara, sekunde 30. Ikifika 9: sekunde 45. Ikifika 12: dakika nzima."),P({...AT(10,10),hands:{h:true,m:true,s:true},sa:180,hl:["second"]})),
   ST(T3("Чтобы узнать время, нам нужны только две стрелки: часовая и минутная.","To tell the time we need only two hands: the hour hand and the minute hand.","Ili kujua saa tunahitaji akrabu mbili tu: ya saa na ya dakika."),P({...AT(10,10),hands:{h:true,m:true,s:true},hl:["hour","minute"],spin:{hand:"second",period:60000}}))],
- ex:[tap(Q.secH,{...ANG(3,6),sa:100,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(8,12),sa:250,hands:{h:true,m:true,s:true}},"second"),
-     tap(Q.secH,{...ANG(11,3),sa:30,hands:{h:true,m:true,s:true}},"second"),tap(Q.secH,{...ANG(5,9),sa:190,hands:{h:true,m:true,s:true}},"second"),
+ ex:[tap(Q.secH,{...ANG(3,6),sa:100,hands:{h:true,m:true,s:true}},"second"),
      ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[30,60,100],1),
-     ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[60,30,10],0),
-     ch(T3("Сколько секунд в одной минуте?","How many seconds are in one minute?","Kuna sekunde ngapi katika dakika moja?"),null,[24,12,60],2),
-     tap(Q.skip,{...ANG(2,6),sa:300,hands:{h:true,m:true,s:true}},"second"),tap(Q.skip,{...ANG(9,12),sa:60,hands:{h:true,m:true,s:true}},"second"),tap(Q.skip,{...ANG(6,3),sa:220,hands:{h:true,m:true,s:true}},"second")]},
+     ch(T3("Сколько минут в одном часе?","How many minutes are in one hour?","Kuna dakika ngapi katika saa moja?"),null,[24,60,100],1),
+     chT(SECQ,SEC(180),[30,60,15].map(n=>T3(String(n),String(n),String(n))),0),
+     ch(T3("Сколько часов в сутках?","How many hours are in a day?","Kuna saa ngapi katika siku moja?"),null,[12,60,24],2),
+     tap(Q.skip,{...ANG(2,6),sa:300,hands:{h:true,m:true,s:true}},"second"),
+     chT(SECQ,SEC(90),[30,15,45].map(n=>T3(String(n),String(n),String(n))),1),
+     chT(T3("Какая стрелка самая быстрая?","Which hand is the fastest?","Akrabu ipi ni ya haraka zaidi?"),null,[T3("Часовая","The hour hand","Ya saa"),T3("Минутная","The minute hand","Ya dakika"),T3("Секундная","The second hand","Ya sekunde")],2),
+     chT(SECQ,SEC(270),[15,45,30].map(n=>T3(String(n),String(n),String(n))),1),
+     tap(Q.secH,{...ANG(8,12),sa:250,hands:{h:true,m:true,s:true}},"second")]},
 /* 1.8 */
 {id:"1.8",title:T3("Проверка темы","Topic check","Mtihani wa mada"),
  freeHint:T3("Свободные часы. Двигай большую стрелку и смотри.","Free clock. Move the big hand and watch.","Saa huru. Sogeza akrabu ndefu na uangalie."),free:F.both,
