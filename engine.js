@@ -90,6 +90,7 @@ function sayBtn(text){
 
 /* ---- тропинка ---- */
 function foldGet(){try{return JSON.parse(localStorage.getItem("clock_fold"))||{}}catch(e){return{}}}
+const SK=()=>{const F=window.Football,G=window.Garden;return F&&F.on()?F:G&&G.on()?G:null};
 function trail(){
   redo=trail;
   const out=[],sk=Clock.setup().skin;
@@ -112,7 +113,7 @@ function trail(){
       const b=el("button",{type:"button",className:"lesson"+(dn?" done":"")+(ok&&!dn?" cur":""),disabled:!ok},
         el("span",{className:"lc",textContent:dn?"✓":ok?"▶":"🔒"}),
         el("span",{className:"lt"},el("b",{textContent:L.id+"  "+tx(L.title)}),dn&&prog[L.id].best!=null?el("small",{textContent:`⭐ ${prog[L.id].best}/10`}):null));
-      b.onclick=()=>{const FB=window.Football;if(FB&&FB.needsPick(parseInt(L.id,10)))FB.pick(parseInt(L.id,10),()=>intro(th,i,0));else intro(th,i,0)};out.push(b);
+      b.onclick=()=>{const FB=SK();if(FB&&FB.needsPick(parseInt(L.id,10)))FB.pick(parseInt(L.id,10),()=>intro(th,i,0));else intro(th,i,0)};out.push(b);
     });
   });
   const st=el("button",{type:"button",className:"back",textContent:ui(U.settings)});st.onclick=()=>Clock.settings();
@@ -136,7 +137,7 @@ function intro(th,li,k){
 function runEx(th,li,i,res){
   redo=()=>runEx(th,li,i,res);
   const L=th.lessons[li],E=L.ex[i],n=L.ex.length,q=tx(E.q);
-  const FB=window.Football&&Football.on()?Football.strip(th,li,res):null;
+  const SKm=SK(),FB=SKm?SKm.strip(th,li,res):null;
   const head=FB?[FB.el,bar(i,n)]:[bar(i,n),el("div",{className:"stars"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"})))];
   const qbox=el("div",{className:"stage q"},E.pic?pic(E.pic):null,el("div",{className:"say-row"},sayBtn(q),el("p",{className:"big",textContent:q})));
   const fb=el("div",{className:"fb",hidden:true}),nx=el("button",{type:"button",className:"go",textContent:ui(U.next),hidden:true});
@@ -219,12 +220,12 @@ function result(th,li,res){
   redo=()=>result(th,li,res);
   const L=th.lessons[li],n=res.filter(Boolean).length,pass=n>=PASS;
   if(pass){const p=prog[L.id]||{};prog[L.id]={done:true,best:Math.max(p.best||0,n)};saveProg()}
-  const sk=Clock.setup().skin,FBon=window.Football&&Football.on();
-  if(FBon)Football.record(th,li,n,res.length);
+  const sk=Clock.setup().skin,FBon=SK();
+  if(FBon)FBon.record(th,li,n,res.length);
   const isLast=li===th.lessons.length-1;
   const out=[el("div",{className:"hero res"},el("h1",{textContent:ui(pass?U.passT:U.failT)}),
     el("div",{className:"bigscore",textContent:`${n} ${ui(U.of)} ${res.length}`}),
-    ...(FBon?Football.resultBits(th,li,pass,isLast):[el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),pass?el("div",{className:"rew"},icon(sk||"classic")):null]),
+    ...(FBon?FBon.resultBits(th,li,pass,isLast):[el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),pass?el("div",{className:"rew"},icon(sk||"classic")):null]),
     pass?null:el("p",{textContent:`${ui(U.need)} ${PASS}`}))];
   if(pass){
     out.push(plain({k:ui(U.play),fn:()=>free(th,li)},"go"),plain({k:ui(U.toLessons),fn:trail},"back"));
