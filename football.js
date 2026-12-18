@@ -143,7 +143,7 @@ function man(who,pose,team,cls){
 const warm=(who,team)=>Promise.all(Object.keys(POSE).map(p=>sprite(who,p,team)));
 
 
-/* ---- крик «Гол!»: сначала запись assets/audio/goal-<язык>.mp3, если она есть; иначе шум трибун и растянутый голос ---- */
+/* ---- крик «Гол!»: сначала запись assets/audio/cheer.mp3 (ликование), если она есть; иначе шум трибун и растянутый голос ---- */
 let actx=null;
 function crowd(){
   try{
@@ -167,10 +167,15 @@ function cheer(){
   const word={ru:"Гоооол!",en:"Gooooal!",sw:"Gooooli!"}[lang()]||"Goal!";
   const fallback=()=>{crowd();voice(word)};
   try{
-    const a=new Audio(`assets/audio/goal-${lang()}.mp3`);a.volume=1;
+    const a=new Audio("assets/audio/cheer.mp3");a.volume=1;
     a.onerror=fallback;
     const r=a.play();if(r&&r.catch)r.catch(fallback);
   }catch(e){fallback()}
+}
+
+function groan(){
+  if(Lessons.muted&&Lessons.muted())return;
+  try{const a=new Audio("assets/audio/miss.mp3");a.volume=1;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 
 /* ---- табло ---- */
@@ -210,7 +215,7 @@ function strip(th,li,res){
         go(420,()=>{keeper.setPose("sad");net.classList.add("hit");pop(L10(UI.goal),true);cheer()});
       }else{
         ball.animate([{left:"20%",bottom:"12px"},{left:"58%",bottom:"52px",offset:.55},{left:"78%",bottom:"36px"},{left:"77%",bottom:"10px"}],{duration:640,easing:"ease-out",fill:"forwards"});
-        go(430,()=>{keeper.setPose("joy");pop(L10(UI.saved),false)});
+        go(430,()=>{keeper.setPose("joy");pop(L10(UI.saved),false);groan()});
       }
     });
     go(640,()=>{player.setPose(ok?"joy":"sad");sb.querySelector(".sc").textContent=`${me} : ${op}`;sb.classList.remove("bump");void sb.offsetWidth;sb.classList.add("bump")});
