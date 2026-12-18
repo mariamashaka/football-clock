@@ -113,3 +113,9 @@
 [hidden]{display:none!important}
 .partlabel{text-align:center}
 .free .partlabel{font-size:26px}
+
+/* минутные цифры и чёрточки (тема «Минуты») */
+.dial.mins .num text{font-size:9.5px}
+.dial .mlab text{font:700 4.6px "Onest",sans-serif;fill:#c9604a;pointer-events:none}
+.dial .mlab .mbg{fill:transparent}.dial .mlab.hl .mbg{fill:#ffd25a}.dial .mlab.hl text{fill:#10302f}
+.dial .tk.hl{stroke:#f7866b;stroke-width:3}

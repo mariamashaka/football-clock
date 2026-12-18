@@ -163,6 +163,15 @@ function runEx(th,li,i,res){
     ok_.onclick=()=>{ok_.hidden=true;c.el.classList.remove("grab");const cur=E.move==="minute"?c.ma:c.ha,ok=Math.abs(dAng(cur,tgt))<8;
       if(E.move==="minute")c.set(null,tgt);else c.set(tgt);c.hl([E.move==="minute"?"minute":"hour"]);fin(ok)};
     body=el("div",{className:"stage"},c.el,ok_);
+  }else if(E.kind==="set2"){
+    /* поставить время: двигаются E.move (часовая и/или минутная), проверка с допуском */
+    const c=makeClock(E.clock),T=E.target,ok_=el("button",{type:"button",className:"go",textContent:ui(U.ready)});
+    c.drag({hands:E.move,snap:{minute:E.snap||6},coupled:false});
+    ok_.onclick=()=>{ok_.hidden=true;c.el.classList.remove("grab");
+      const hA=(T.h%12)*30+T.m*.5,mA=T.m*6;
+      const mOk=!E.move.includes("minute")||Math.abs(dAng(c.ma,mA))<=7,hOk=!E.move.includes("hour")||Math.abs(dAng(c.ha,hA)).valueOf()<=12;
+      c.set(hA,mA);c.hl(["hour","minute"]);fin(mOk&&hOk)};
+    body=el("div",{className:"stage"},c.el,ok_);
   }else if(E.kind==="drop"){
     const c=makeClock({...E.clock,slots:E.drop});let sel=null,bad=false,left=E.drop.length;
     const stage=el("div",{className:"stage"},c.el),tray=el("div",{className:"tray"});
