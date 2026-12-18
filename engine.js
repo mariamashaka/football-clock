@@ -49,7 +49,8 @@ const hush=()=>{if(canSay)try{speechSynthesis.cancel()}catch(e){}};
 
 /* ---- показ экрана ---- */
 let redo=null;
-function put(nodes){
+function put(nodes,r){
+  if(r)redo=r;
   hush();stopAnims();nodes=[langBar(()=>redo&&redo()),...nodes];$("dots").style.display="none";$("screen").classList.remove("first");
   $("screen").replaceChildren(...nodes);
   const sc=$("screen");sc.classList.remove("enter");void sc.offsetWidth;sc.classList.add("enter");window.scrollTo(0,0);
@@ -106,7 +107,7 @@ function trail(){
       const b=el("button",{type:"button",className:"lesson"+(dn?" done":"")+(ok&&!dn?" cur":""),disabled:!ok},
         el("span",{className:"lc",textContent:dn?"✓":ok?"▶":"🔒"}),
         el("span",{className:"lt"},el("b",{textContent:L.id+"  "+tx(L.title)}),dn&&prog[L.id].best!=null?el("small",{textContent:`⭐ ${prog[L.id].best}/10`}):null));
-      b.onclick=()=>intro(th,i,0);out.push(b);
+      b.onclick=()=>{const FB=window.Football;if(FB&&FB.needsPick(parseInt(L.id,10)))FB.pick(parseInt(L.id,10),()=>intro(th,i,0));else intro(th,i,0)};out.push(b);
     });
   });
   const st=el("button",{type:"button",className:"back",textContent:ui(U.settings)});st.onclick=()=>Clock.settings();
@@ -130,11 +131,13 @@ function intro(th,li,k){
 function runEx(th,li,i,res){
   redo=()=>runEx(th,li,i,res);
   const L=th.lessons[li],E=L.ex[i],n=L.ex.length,q=tx(E.q);
-  const head=[bar(i,n),el("div",{className:"stars"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"})))];
+  const FB=window.Football&&Football.on()?Football.strip(th,li,res):null;
+  const head=FB?[FB.el,bar(i,n)]:[bar(i,n),el("div",{className:"stars"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"})))];
   const qbox=el("div",{className:"stage q"},E.pic?pic(E.pic):null,el("div",{className:"say-row"},sayBtn(q),el("p",{className:"big",textContent:q})));
   const fb=el("div",{className:"fb",hidden:true}),nx=el("button",{type:"button",className:"go",textContent:ui(U.next),hidden:true});
   const fin=ok=>{
     const r=[...res,ok];
+    if(FB)FB.shot(ok);
     fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
     const ct=E.kind==="choice"?tx(E.opts[E.a].t):"";
     fb.textContent=ok?"⭐ "+ui(U.ok):ui(U.no)+(ct?" "+ui(U.rightIs)+" "+ct:"");
@@ -202,11 +205,13 @@ function result(th,li,res){
   redo=()=>result(th,li,res);
   const L=th.lessons[li],n=res.filter(Boolean).length,pass=n>=PASS;
   if(pass){const p=prog[L.id]||{};prog[L.id]={done:true,best:Math.max(p.best||0,n)};saveProg()}
-  const sk=Clock.setup().skin;
+  const sk=Clock.setup().skin,FBon=window.Football&&Football.on();
+  if(FBon)Football.record(th,li,n,res.length);
+  const isLast=li===th.lessons.length-1;
   const out=[el("div",{className:"hero res"},el("h1",{textContent:ui(pass?U.passT:U.failT)}),
     el("div",{className:"bigscore",textContent:`${n} ${ui(U.of)} ${res.length}`}),
-    el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),
-    pass?el("div",{className:"rew"},icon(sk||"classic")):el("p",{textContent:`${ui(U.need)} ${PASS}`}))];
+    ...(FBon?Football.resultBits(th,li,pass,isLast):[el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),pass?el("div",{className:"rew"},icon(sk||"classic")):null]),
+    pass?null:el("p",{textContent:`${ui(U.need)} ${PASS}`}))];
   if(pass){
     out.push(plain({k:ui(U.play),fn:()=>free(th,li)},"go"),plain({k:ui(U.toLessons),fn:trail},"back"));
   }else{
@@ -225,6 +230,6 @@ function free(th,li){
   if(L.freeHint)say(tx(L.freeHint));
 }
 
-return {trail,PASS,free,runEx,intro,speak,hush,tx,ui};
+return {trail,PASS,free,runEx,intro,speak,hush,tx,ui,put,say};
 })();
 window.openTrail=Lessons.trail;
