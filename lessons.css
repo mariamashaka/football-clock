@@ -123,3 +123,5 @@
 .dial .mlab text{font:700 4.6px "Onest",sans-serif;fill:#c9604a;pointer-events:none}
 .dial .mlab .mbg{fill:transparent}.dial .mlab.hl .mbg{fill:#ffd25a}.dial .mlab.hl text{fill:#10302f}
 .dial .tk.hl{stroke:#f7866b;stroke-width:3}
+
+.dial .inum{font:700 5px Onest;fill:#2a8a84}.dial .inum.hl{fill:#e0572f;font-size:6.2px}

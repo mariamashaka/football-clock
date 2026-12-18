@@ -16,6 +16,7 @@ function makeClock(o={}){
   const NR=mins?31:38,NB=mins?7.8:8.5;
   if(mins)for(let v=5;v<=55;v+=5){const [x,y]=pos(v/5,43);svg.append(S("g",{class:"mlab","data-part":"mn"+v,transform:`translate(${x} ${y})`,"pointer-events":"none"},S("circle",{r:3.7,class:"mbg"}),S("text",{y:1.7,"text-anchor":"middle"},String(v))))}
   slots.forEach(n=>{const [x,y]=pos(n,NR);svg.append(S("g",{class:"slot","data-slot":n,transform:`translate(${x} ${y})`},S("circle",{r:mins?8.6:9.5,class:"sbg"})))});
+  if(o.inner)for(let n=1;n<=12;n++){const [x,y]=pos(n,mins?19.5:23);svg.append(S("text",{class:"inum","data-part":"i"+(n+12),x,y:y+1.9,"text-anchor":"middle","pointer-events":"none"},String(n===12?24:n+12)))}
   nums.forEach(n=>{const [x,y]=pos(n,NR);svg.append(S("g",{class:"num","data-part":"n"+n,transform:`translate(${x} ${y})`},S("circle",{r:NB,class:"nbg"}),S("text",{y:4.3,"text-anchor":"middle"},String(n))))});
   const hand=(len,w,col,part)=>S("g",{class:"hand","data-part":part},
     S("line",{class:"glow",x1:0,y1:7,x2:0,y2:-len,stroke:"#ffd25a","stroke-width":w+9,"stroke-linecap":"round"}),
