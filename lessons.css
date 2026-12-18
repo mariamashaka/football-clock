@@ -59,7 +59,11 @@
 .hero.res .ic{width:auto;height:80px}.hero.res .cclock{width:80px;height:80px}
 
 /* тропинка */
-.theme{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card);border:3px solid var(--line);margin-top:6px}
+.theme{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card);border:3px solid var(--line);margin-top:6px;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.theme.open{background:var(--teal);border-color:var(--teal);color:#fff;cursor:pointer;margin-top:14px}
+.theme.open .tn{background:#fff;color:var(--teal)}
+.theme .chev{flex:none;font-size:22px;transition:transform .2s}
+.theme.folded .chev{transform:rotate(-90deg)}
 .theme.lock{opacity:.55}
 .theme .tn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .theme.lock .tn{background:#9aa8a6}

@@ -89,6 +89,7 @@ function sayBtn(text){
 }
 
 /* ---- тропинка ---- */
+function foldGet(){try{return JSON.parse(localStorage.getItem("clock_fold"))||{}}catch(e){return{}}}
 function trail(){
   redo=trail;
   const out=[],sk=Clock.setup().skin;
@@ -100,8 +101,12 @@ function trail(){
     const open=th&&(t.n===1||(prev&&prev.lessons.every(l=>done(l.id))));
     const name=tx(t);
     if(!th||!open){out.push(el("div",{className:"theme lock"},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:th?"🔒":ui(U.soon)})));return}
-    const nd=th.lessons.filter(l=>done(l.id)).length;
-    out.push(el("div",{className:"theme open"},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:`${nd}/${th.lessons.length}`})));
+    const nd=th.lessons.filter(l=>done(l.id)).length,all=nd===th.lessons.length;
+    const fold=foldGet(),folded=t.n in fold?fold[t.n]:all;
+    const hd=el("button",{type:"button",className:"theme open"+(folded?" folded":""),"aria-expanded":String(!folded)},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:`${nd}/${th.lessons.length}`}),el("span",{className:"chev",textContent:"▾","aria-hidden":"true"}));
+    hd.onclick=()=>{const f=foldGet();f[t.n]=!folded;try{localStorage.setItem("clock_fold",JSON.stringify(f))}catch(e){}trail()};
+    out.push(hd);
+    if(folded)return;
     th.lessons.forEach((L,i)=>{
       const ok=i===0||done(th.lessons[i-1].id),dn=done(L.id);
       const b=el("button",{type:"button",className:"lesson"+(dn?" done":"")+(ok&&!dn?" cur":""),disabled:!ok},
