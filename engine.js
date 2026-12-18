@@ -232,11 +232,36 @@ function result(th,li,res){
     ...(FBon?FBon.resultBits(th,li,pass,isLast):[el("div",{className:"stars big"},...res.map(r=>el("i",{className:r?"y":"n",textContent:r?"⭐":"·"}))),pass?el("div",{className:"rew"},icon(sk||"classic")):null]),
     pass?null:el("p",{textContent:`${ui(U.need)} ${PASS}`}))];
   if(pass){
+    if(L.id==="11.1")out.push(plain({k:"🏅 "+ui(DIP.h),fn:diploma},"go"));
     out.push(plain({k:ui(U.play),fn:()=>free(th,li)},"go"),plain({k:ui(U.toLessons),fn:trail},"back"));
   }else{
     out.push(plain({k:ui(U.again),fn:()=>runEx(th,li,0,[])},"go"),plain({k:ui(U.reread),fn:()=>intro(th,li,0)},"back"),plain({k:ui(U.toLessons),fn:trail},"back"));
   }
   put(out);
+}
+
+
+/* ---- диплом Мастера часов ---- */
+const DIP={
+ h:{ru:"Диплом",en:"Diploma",sw:"Cheti"},t:{ru:"Мастер часов",en:"Clock Master",sw:"Bingwa wa saa"},
+ s:{ru:"умеет читать любые часы",en:"can read any clock",sw:"anaweza kusoma saa yoyote"},
+ ph:{ru:"Твоё имя",en:"Your name",sw:"Jina lako"},
+ tip:{ru:"Сделай снимок экрана и покажи всем!",en:"Take a screenshot and show everyone!",sw:"Piga picha ya skrini na uwaonyeshe wote!"},
+ back:{ru:"К урокам",en:"To lessons",sw:"Kwenye masomo"}};
+function diploma(){
+  let nm="";try{nm=localStorage.getItem("clock_name")||""}catch(e){}
+  const inp=el("input",{type:"text",className:"dipname",placeholder:ui(DIP.ph),maxLength:24,value:nm});
+  inp.oninput=()=>{try{localStorage.setItem("clock_name",inp.value)}catch(e){}};
+  const sys=Clock.setup().sys||[],sk=[];
+  const card=el("div",{className:"dip"},
+    el("div",{className:"dipconf","aria-hidden":"true",textContent:"🎉 ⭐ 🎊 ⭐ 🎉"}),
+    el("div",{className:"dipcup","aria-hidden":"true",textContent:"🏆"}),
+    el("div",{className:"diph",textContent:ui(DIP.h)}),
+    inp,
+    el("div",{className:"dips",textContent:ui(DIP.s)}),
+    el("div",{className:"dipt",textContent:ui(DIP.t)}),
+    el("div",{className:"dipd",textContent:new Date().toLocaleDateString()}));
+  put([card,el("p",{className:"diptip",textContent:ui(DIP.tip)}),plain({k:ui(DIP.back),fn:trail},"back")]);
 }
 
 /* ---- «покрути сам» ---- */
@@ -249,6 +274,6 @@ function free(th,li){
   if(L.freeHint)say(tx(L.freeHint));
 }
 
-return {trail,PASS,free,runEx,intro,speak,hush,tx,ui,put,say,muted:()=>mute};
+return {result,diploma,trail,PASS,free,runEx,intro,speak,hush,tx,ui,put,say,muted:()=>mute};
 })();
 window.openTrail=Lessons.trail;

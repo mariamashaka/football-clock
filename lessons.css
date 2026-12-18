@@ -132,3 +132,11 @@
 .dial .inum.sw{fill:#b8590a}
 .dial .inum.sw.hl{fill:#d62828}
 .dial.rom .num text{font-size:8px;letter-spacing:-.2px}
+
+.dip{background:#fffdf6;border:6px double #c8932b;border-radius:22px;padding:18px 14px 16px;text-align:center;box-shadow:0 6px 0 #e8d7a8;margin:6px 0 12px}
+.dipconf{font-size:22px;letter-spacing:4px}.dipcup{font-size:72px;line-height:1.1;animation:dipb 1.6s ease-in-out infinite}
+@keyframes dipb{50%{transform:translateY(-6px) scale(1.05)}}
+.diph{font:800 30px "Onest",sans-serif;color:#9a6b12;letter-spacing:2px;text-transform:uppercase}
+.dipname{width:90%;max-width:300px;margin:10px auto 4px;display:block;font:700 24px "Onest",sans-serif;text-align:center;color:var(--ink,#10302f);background:transparent;border:0;border-bottom:3px dashed #c8932b;padding:4px}
+.dips{font-size:17px;color:#5b6b69}.dipt{font:800 30px "Onest",sans-serif;color:var(--teal,#127b73);margin-top:6px}.dipd{margin-top:10px;font-size:14px;color:#8a8a80}
+.diptip{text-align:center;font-weight:700;color:#5b6b69}
