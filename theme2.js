@@ -82,7 +82,7 @@ window.THEME_DATA[2]={lessons:[
   ST(T3("Один час.","One o’clock.","Saa 1."),{clock:C({...AT(1,0),hl:["hour"]}),cap:T3("1 час","1 o’clock","saa 1")}),
   ST(T3("Два часа. Три часа. Четыре часа.","Two o’clock. Three o’clock. Four o’clock.","Saa 2. Saa 3. Saa 4."),{clock:C({...AT(3,0),hl:["hour"]}),cap:T3("2, 3, 4 часа","2, 3, 4 o’clock","saa 2, 3, 4")}),
   ST(T3("Пять часов, шесть часов, и так до двенадцати: часов.","Five o’clock, six o’clock, and so on up to twelve.","Saa 5, saa 6, na kadhalika hadi saa 12."),{clock:C({...AT(7,0),hl:["hour"]}),cap:T3("5 … 12 часов","5 … 12 o’clock","saa 5 … 12")}),
-  ST(T3("Запомни три слова: час, часа, часов.","Remember three words: час, часа, часов.","Kumbuka: ukisema saa, sema namba kisha neno saa."),{clock:C({...AT(4,0),hl:["hour"]}),cap:T3("час · часа · часов","N o’clock","saa N")})],
+  ST(T3("Запомни три слова: час, часа, часов.","Remember: say the number, then “o’clock”. Three o’clock, ten o’clock.","Kumbuka: ukisema saa, sema namba kisha neno saa."),{clock:C({...AT(4,0),hl:["hour"]}),cap:T3("час · часа · часов","N o’clock","saa N")})],
  ex:[gramEx(1),gramEx(2),gramEx(4),gramEx(5),gramEx(11),digEx(5,2,Q.write),digEx(2,0,Q.write),digEx(11,1,Q.write),wordEx(1,1),wordEx(12,0)]},
 {id:"2.4",title:T3("Поставь сам","Set it yourself","Weka mwenyewe"),
  freeHint,free,
