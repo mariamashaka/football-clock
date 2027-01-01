@@ -1,6 +1,6 @@
 {
   "name": "Learn to Tell the Time",
-  "short_name": "Учим часы",
+  "short_name": "Tell Time",
   "start_url": "./index.html",
   "scope": "./",
   "display": "browser",
