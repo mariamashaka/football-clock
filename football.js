@@ -87,8 +87,8 @@ const UI={
 };
 
 /* ---- память: команда, игрок, счёт по урокам ---- */
-let store={};try{store=JSON.parse(localStorage.getItem("clock_match"))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem("clock_match",JSON.stringify(store))}catch(e){}};
+let store={};try{store=JSON.parse(PS.get("clock_match"))||{}}catch(e){}
+const save=()=>{try{PS.set("clock_match",JSON.stringify(store))}catch(e){}};
 const on=()=>(Clock.setup().skin||"")==="football";
 const themeOf=L=>parseInt(L.id,10);
 const rec=n=>{const m=store[n];return m&&pair(n).includes(m.team)?m:null};

@@ -35,8 +35,8 @@ const tx=o=>o==null?"":typeof o==="string"?o:(o[lang()]||o.ru||o.en||"");
 const DATA=()=>window.THEME_DATA;
 
 /* ---- прогресс ---- */
-let prog={};try{prog=JSON.parse(localStorage.getItem("clock_progress2"))||{}}catch(e){}
-const saveProg=()=>{try{localStorage.setItem("clock_progress2",JSON.stringify(prog))}catch(e){}};
+let prog={};try{prog=JSON.parse(PS.get("clock_progress2"))||{}}catch(e){}
+const saveProg=()=>{try{PS.set("clock_progress2",JSON.stringify(prog))}catch(e){}};
 const done=id=>!!(prog[id]&&prog[id].done);
 
 /* ---- голос (читает вслух встроенным голосом устройства) ---- */
@@ -93,7 +93,7 @@ function sayBtn(text){
 }
 
 /* ---- тропинка ---- */
-function foldGet(){try{return JSON.parse(localStorage.getItem("clock_fold"))||{}}catch(e){return{}}}
+function foldGet(){try{return JSON.parse(PS.get("clock_fold"))||{}}catch(e){return{}}}
 const SK=()=>{const F=window.Football,G=window.Garden;return F&&F.on()?F:G&&G.on()?G:null};
 function trail(){
   redo=trail;
@@ -109,7 +109,7 @@ function trail(){
     const nd=th.lessons.filter(l=>done(l.id)).length,all=nd===th.lessons.length;
     const fold=foldGet(),folded=t.n in fold?fold[t.n]:all;
     const hd=el("button",{type:"button",className:"theme open"+(folded?" folded":""),"aria-expanded":String(!folded)},el("span",{className:"tn",textContent:t.n}),el("span",{className:"tt",textContent:name}),el("small",{textContent:`${nd}/${th.lessons.length}`}),el("span",{className:"chev",textContent:"▾","aria-hidden":"true"}));
-    hd.onclick=()=>{const f=foldGet();f[t.n]=!folded;try{localStorage.setItem("clock_fold",JSON.stringify(f))}catch(e){}trail()};
+    hd.onclick=()=>{const f=foldGet();f[t.n]=!folded;try{PS.set("clock_fold",JSON.stringify(f))}catch(e){}trail()};
     out.push(hd);
     if(folded)return;
     th.lessons.forEach((L,i)=>{
@@ -122,6 +122,7 @@ function trail(){
   });
   const st=el("button",{type:"button",className:"back",textContent:ui(U.settings)});st.onclick=()=>Clock.settings();
   out.push(st);
+  const who=Players.chip();if(who)out.unshift(who);
   put(out);
 }
 
@@ -249,9 +250,9 @@ const DIP={
  tip:{ru:"Сделай снимок экрана и покажи всем!",en:"Take a screenshot and show everyone!",sw:"Piga picha ya skrini na uwaonyeshe wote!"},
  back:{ru:"К урокам",en:"To lessons",sw:"Kwenye masomo"}};
 function diploma(){
-  let nm="";try{nm=localStorage.getItem("clock_name")||""}catch(e){}
+  let nm="";try{nm=PS.get("clock_name")||(Players.current()||{}).name||""}catch(e){}
   const inp=el("input",{type:"text",className:"dipname",placeholder:ui(DIP.ph),maxLength:24,value:nm});
-  inp.oninput=()=>{try{localStorage.setItem("clock_name",inp.value)}catch(e){}};
+  inp.oninput=()=>{try{PS.set("clock_name",inp.value)}catch(e){}};
   const sys=Clock.setup().sys||[],sk=[];
   const card=el("div",{className:"dip"},
     el("div",{className:"dipconf","aria-hidden":"true",textContent:"🎉 ⭐ 🎊 ⭐ 🎉"}),

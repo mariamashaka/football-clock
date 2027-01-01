@@ -23,8 +23,8 @@ const UI={
 };
 
 /* ---- состояние ---- */
-let store={};try{store=JSON.parse(localStorage.getItem("clock_garden"))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem("clock_garden",JSON.stringify(store))}catch(e){}};
+let store={};try{store=JSON.parse(PS.get("clock_garden"))||{}}catch(e){}
+const save=()=>{try{PS.set("clock_garden",JSON.stringify(store))}catch(e){}};
 const on=()=>(Clock.setup().skin||"")==="garden";
 const themeOf=L=>parseInt(L.id,10);
 const needsPick=n=>on()&&!store[n];

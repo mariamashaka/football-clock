@@ -25,7 +25,7 @@ const LANGS={en:"English",ru:"Русский",sw:"Kiswahili"};
 const $=id=>document.getElementById(id);
 const ORDER=["en","ru","sw"], SYS=["12","24","sw"];
 let s={main:null,langs:[],place:null,sys:[],skin:null}, step=0, saved=false;
-try{const d=JSON.parse(localStorage.getItem("clock_setup"));if(d&&T[d.main]&&Array.isArray(d.langs)&&PLACES[d.place]&&Array.isArray(d.sys))s=d}catch(e){}
+try{const d=JSON.parse(PS.get("clock_setup"));if(d&&T[d.main]&&Array.isArray(d.langs)&&PLACES[d.place]&&Array.isArray(d.sys))s=d}catch(e){}
 
 const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k.includes("-"))e.setAttribute(k,props[k]);else e[k]=props[k]}e.append(...kids.filter(k=>k!=null));return e};
 function btn(kids,pressed,fn,cls="choice"){
@@ -44,7 +44,7 @@ function langBar(after){
   [["ru","RU"],["en","EN"],["sw","SW"]].forEach(([k,t])=>{
     const b=el("button",{type:"button",className:"lg",textContent:t,"aria-pressed":s.main===k,title:LANGS[k]});
     b.onclick=()=>{s.main=k;if(!s.langs.includes(k))s.langs=ORDER.filter(x=>x===k||s.langs.includes(x));
-      try{localStorage.setItem("clock_setup",JSON.stringify(s));localStorage.setItem("clock_lang",k)}catch(e){}after()};
+      try{PS.set("clock_setup",JSON.stringify(s));PS.set("clock_lang",k)}catch(e){}after()};
     w.append(b)});
   return w;
 }
@@ -120,14 +120,15 @@ function render(){
     if(s.skin==="football")out.push(el("p",{className:"center",textContent:`${t.first}: ${PLACES[s.place][s.main].join(" — ")}`}));
     out.push(nav(!!s.skin,t.start,()=>{
       saved=true;
-      try{localStorage.setItem("clock_setup",JSON.stringify(s));localStorage.setItem("clock_lang",s.main);localStorage.setItem("clock_sys",s.sys[0])}catch(e){}
+      try{PS.set("clock_setup",JSON.stringify(s));PS.set("clock_lang",s.main);PS.set("clock_sys",s.sys[0])}catch(e){}
       window.openTrail();return false;
     }));
   }
   if(step)out.push(btn([t.back],null,()=>go(step-1),"back"));
   if(step===1&&window.startGlobe){const c=el("canvas",{width:440,height:440,className:"globe"});c.setAttribute("aria-hidden","true");out.push(c);timers.push(setTimeout(()=>{stopGlobe=window.startGlobe(c)},0))}
   if(step)out.unshift(langBar(render));
+  const who=Players.chip();if(who)out.unshift(who);
   $("screen").replaceChildren(...out);
 }
 window.Clock={setup:()=>s,settings:()=>{step=0;saved=false;render()}};
-if(s.main&&s.place&&s.skin&&s.sys.length)window.openTrail();else render();
+if(!Players.gate()){if(s.main&&s.place&&s.skin&&s.sys.length)window.openTrail();else render()}

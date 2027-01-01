@@ -78,3 +78,12 @@ a{color:var(--teal);font-weight:700}
 @keyframes bounce{from{transform:translateY(5px)}to{transform:translateY(-9px) rotate(40deg)}}
 .globe{display:block;width:210px;height:210px;margin:14px auto 0}
 @media (prefers-reduced-motion:reduce){.cclock g,.sway,.bounce{animation:none!important}}
+
+/* игроки */
+.chip{align-self:flex-start;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;background:var(--card);border:3px solid var(--line);border-radius:999px}
+.chip .ava{width:40px;height:40px}
+.player{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere}
+.player .ava{width:96px;height:96px}
+.player.mine{border-color:var(--teal)}
+.player.add b{font-size:48px;line-height:1}
+.pname{width:100%;min-height:60px;padding:0 18px;font:inherit;font-weight:700;border:3px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-align:center}
